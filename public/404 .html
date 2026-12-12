@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Portfolio</title>
+</head>
+
+<body>
+    <script>
+        // GitHub Pagesは存在しないパスでこのファイルを出す。
+        // 本来のパスを保存してからトップへ返し、main.tsxが復元してルーターに渡す
+        sessionStorage.setItem("spa-path", location.pathname + location.search + location.hash);
+        location.replace("/portfolio/");
+    </script>
+</body>
+
+</html>

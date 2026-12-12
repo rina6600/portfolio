@@ -32,7 +32,7 @@ export const router = createBrowserRouter([
                 element: <WorksPage />,
             },
             {
-
+                // 詳細ページ。/works/01〜05 の番号は WorkDetailPage 側で受ける
                 path: "works/:id",
                 element: <WorkDetailPage />,
             },
@@ -46,4 +46,7 @@ export const router = createBrowserRouter([
             },
         ],
     },
-]);
+], {
+    // サブパス配下でもマッチさせる。値はvite.configのbaseから自動取得
+    basename: import.meta.env.BASE_URL,
+});

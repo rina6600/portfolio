@@ -70,12 +70,11 @@ const details: Record<string, WorkDetail> = {
         title: "Portfolio",
         blocks: [
             {
-                img: "/imager/work02.png",
+                img: "../imager/work02.png",
                 title: "",
-                // URL未確定。確定後に差し替える
                 links: [
-                    { label: "ページを見る", url: "URL未確定_差し替えてください" },
-                    { label: "GitHub", url: "URL未確定_差し替えてください" },
+                    { label: "ページを見る", url: "https://rina6600.github.io/portfolio/" },
+                    { label: "GitHub", url: "https://github.com/rina6600/portfolio.git" },
                     { label: "Figma", url: "https://www.figma.com/design/AxaDDcFpX9tFHVmYssBXGx/TS%E8%AA%B2%E9%A1%8C?node-id=218-28&t=IfOuOBoAUJ1frkTc-1" },
                 ],
                 overview: [
