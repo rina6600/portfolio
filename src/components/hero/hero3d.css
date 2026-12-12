@@ -1,0 +1,22 @@
+/* hero 全体に重ねる。親に position: relative が必要 */
+.hero-3d {
+    position: absolute;
+    inset: 0 0 30% 38%;
+    z-index: 1;
+    /* 下のテキスト・ボタンをクリックできるようにする */
+    pointer-events: none;
+}
+
+/* canvas はインライン要素なので、下に余白が出ないよう block にする */
+.hero-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* スマホでは主張を弱める。transform で拡大縮小するとcanvasがぼやけるので opacity のみ */
+@media (max-width: 768px) {
+    .hero-3d {
+        opacity: 0.55;
+    }
+}

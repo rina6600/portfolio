@@ -1,0 +1,2377 @@
+/* ブラウザ既定の余白を消す。消さないと左右に8pxの隙間が出る */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ページ内リンク(navのAbout等)を押したときのスクロールを滑らかにする */
+/* prefers-reduced-motion の人にはアニメを禁じてOS設定に任せる */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+
+/* Figmaのデザイン変数。色・フォント・ページ背景をここに集約する */
+:root {
+  /* 文字色 */
+  --color-nav: #6d7f99;
+  --color-title: #303a4a;
+  --color-body-text: #4e545c;
+  --color-about-title: #3b4e75;
+
+  /* フォント */
+  --font-en-sans: "DM Sans", sans-serif;
+  --font-en-serif: "DM Serif Display", serif;
+  --font-jp-bold: "Noto Sans JP", sans-serif;
+  --font-jp-body: "Zen Kaku Gothic New", sans-serif;
+
+  /* homeページの背景。navとheroで同じ値を使うので変数にして1か所で管理する */
+  --grad-home: linear-gradient(225deg,
+      #f5f5f7 0%,
+      #b1c4d1 45%,
+      #849bb4 80%,
+      #c2b4d3 100%);
+
+  /* aboutセクションの背景。Figma指定: F5F5F7→F7D7D9 */
+  --grad-about: linear-gradient(225deg,
+      #f5f5f7 0%,
+      #f7d7d9 100%);
+
+  /* storyセクションの背景。Figma指定: F5F5F7 0% → B1C4D1 88% (右→左) */
+  --grad-story: linear-gradient(to left,
+      #f5f5f7 0%,
+      #b1c4d1 88%);
+
+  /* designセクションの背景。Figma指定: F5F5F7 0% → EEF2F5 40% → F7D7D9 100% (top→下) */
+  --grad-design: linear-gradient(to bottom,
+      #f5f5f7 0%,
+      #eef2f5 40%,
+      #f7d7d9 100%);
+
+  /* skillsセクションの背景。Figma指定: B1C4D1 16% → F5F5F7 75% → EEF2F5 100% (左上→右下) */
+  --grad-skills: linear-gradient(to bottom right,
+      #b1c4d1 16%,
+      #f5f5f7 75%,
+      #eef2f5 100%);
+
+  /* worksセクションの背景。Figma指定: F7D7D9 0% → EEF2F5 38% → B1C4D1 70% → F5F5F7 100% (左上→右下) */
+  --grad-works: linear-gradient(to bottom right,
+      #f7d7d9 0%,
+      #eef2f5 38%,
+      #b1c4d1 70%,
+      #f5f5f7 100%);
+
+  /* minecraftセクションの背景。Figma指定: 6D7F99 0% → 3B4E75 100% (左下→右上) */
+  --grad-minecraft: linear-gradient(to top right,
+      #6d7f99 0%,
+      #3b4e75 100%);
+
+  /* futureセクションの背景。Figma指定: F5F5F7 0% → B1C4D1 63% → F7D8DA 100% (左下→右上) */
+  --grad-future: linear-gradient(to top right,
+      #f5f5f7 0%,
+      #b1c4d1 63%,
+      #f7d8da 100%);
+
+  /* contactページの背景。Figma指定: F5F5F7 0% → EEF2F5 40% → F7D7D9 100% (top→下) */
+  --grad-contact: linear-gradient(to bottom,
+      #f5f5f7 0%,
+      #eef2f5 40%,
+      #f7d7d9 100%);
+
+}
+
+
+/* 全ページ共通の下地。各ページは自分の背景クラスでここを上書きする */
+body {
+  margin: 0;
+  background: #f5f5f7;
+  font-family: var(--font-jp-body);
+  line-height: 1.7;
+}
+
+/* 画像が親幅を超えてはみ出すのを防ぐ */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 丸図形が画面の外へはみ出しても横スクロールを出さない。縦スクロールは通常どおり */
+/* 各ページ先頭セクションはnav領域まで背景を引き上げるためoverflowを解除する(下の各セクション参照) */
+/* 横にはみ出す丸などを画面の外で刈る。bodyまで非visibleにするとbodyがスクロール容器になり */
+/* Macの慣性スクロールが乱れることがあるため、htmlだけに効かせる */
+html {
+  overflow-x: hidden;
+  /* clipはスクロール容器を作らない。対応ブラウザはこちらが優先される(未対応は上のhidden) */
+  overflow-x: clip;
+}
+
+/* ===== 共通レイアウト ===== */
+
+/* 全ページ共通の横余白。左右の開始位置をここ1か所で揃える */
+.container {
+  width: 100%;
+  padding-inline: 64px;
+  margin-inline: auto;
+}
+
+/* ===== nav ===== */
+
+/* Figma寸法: 全ページ共通で上90px・行の高さ30px */
+/* navは背景の上に被せて表示する(背景は透明のまま文字とpillだけが前面に来る) */
+.header {
+  padding-top: 90px;
+  position: relative;
+  z-index: 1;
+}
+
+/* メニューは右寄せ。行の高さ30pxの中で文字を中央に置く */
+/* 右端はcontainerの64pxではなく103pxで空ける。全ページ共通 */
+.header__nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 30px;
+  padding-right: 103px;
+}
+
+.header__list {
+  display: flex;
+  /* Figma指定: btn同士の幅26px */
+  gap: 40px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header__link {
+  position: relative;
+  z-index: 0;
+  /* Figma指定: DM Sans 16px #6D7F99 */
+  font-family: var(--font-en-sans);
+  font-size: 16px;
+  color: var(--color-nav);
+  text-decoration: none;
+  line-height: 1;
+}
+
+/* pill型バッジ。文字の下に重ねる装飾で、HTML要素は増やさない */
+.header__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  transform: translateX(-9px);
+
+  /* Figma指定: W64 H8 角丸5 #6D7F99 透明度30% */
+  width: calc(100% + 18px);
+  height: 8px;
+  border-radius: 5px;
+  background: rgba(109, 127, 153, 0.3);
+  /* 文字より後ろに回して「重なり」を作る */
+  z-index: -1;
+}
+
+/* Minecraft/Futureページを開いている間だけnav全体の色が変わる。文字=EEF2F5・横線=BBD7FF透明度30% */
+/* body:has(.minecraft)とbody:has(.future)で「今そのページか」を判定する。nav自体は共通部品のまま色だけ差し替わる */
+body:has(.minecraft) .header__link,
+body:has(.future) .header__link {
+  color: #eef2f5;
+}
+
+body:has(.minecraft) .header__link::after,
+body:has(.future) .header__link::after {
+  background: rgba(187, 215, 255, 0.3);
+}
+
+/* ===== 全ページ共通のhero風背景(navの背後) ===== */
+
+/* homeページ表示中はbody直下にグラデーションを敷く。nav領域まで含めた1枚の画になる */
+/* fixedで画面基準。navは透明のまま文字とpillが前面に来るため、グラデと丸がnavの背後に被って見える */
+body:has(.home-page) {
+  background: var(--grad-home);
+  background-attachment: fixed;
+}
+
+/* 転移先ページのnavの背後のhero風の丸。homeは自分の丸(home-hero__circle)を持つのでhomeでは非表示 */
+/* Minecraft/Futureは暗い下地のページなので丸も非表示 */
+.top-scenery {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 高さはnav帯(120px)+フェード分。下端で各ページの背景グラデに溶け込ませる */
+  height: 280px;
+  /* セクションの背景(::before z0)より手前・本文コンテナ(z2)より奥。homeの丸と同じ挟まり方 */
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* heroグラデの帯。下端を透明にフェードさせ、各ページの背景グラデとの段差を消す */
+.top-scenery__grad {
+  position: absolute;
+  inset: 0;
+  background: var(--grad-home);
+  -webkit-mask: linear-gradient(to bottom, #000 40%, transparent 100%);
+  mask: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+
+/* nav帯のグラデは「表示中ページの先頭グラデ」と同じ値に差し替える。
+   下端はマスクで透明にフェードするので、下のセクション背景(同色)へ継ぎ目なく溶け込む */
+body:has(.about) .top-scenery__grad {
+  background: var(--grad-about);
+}
+
+body:has(.design) .top-scenery__grad {
+  background: var(--grad-design);
+}
+
+body:has(.works) .top-scenery__grad {
+  background: var(--grad-works);
+}
+
+body:has(.contact-page) .top-scenery__grad {
+  background: var(--grad-contact);
+}
+
+body:has(.home-page) .top-scenery,
+body:has(.minecraft) .top-scenery,
+body:has(.future) .top-scenery {
+  display: none;
+}
+
+/* 共通。円形・装飾扱い */
+.top-scenery__circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* 中丸。homeの中丸(home-hero__circle--mid)と同じ色・大きさ。navの背後に掛かる */
+.top-scenery__circle--mid {
+  width: 220px;
+  height: 220px;
+  top: -60px;
+  right: 10%;
+  background: rgba(194, 180, 211, 0.3);
+}
+
+/* 大丸。homeの大丸(home-hero__circle--big)と同じ色・大きさ。navの下から少し出る */
+.top-scenery__circle--big {
+  width: 250px;
+  height: 250px;
+  top: 120px;
+  left: -5%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+/* 中丸の絶対配置の基準。home-pageの上端はnavの下(画面上端から88px) */
+.home-page {
+  position: relative;
+}
+
+/* ===== hero ===== */
+
+/* 3Dや丸図形を絶対配置するときの基準。はみ出し防止も兼ねる */
+.home-hero {
+  position: relative;
+  padding-top: 2%;
+  overflow: hidden;
+  /* Figma指定: 本文下の余白238px(自動可) */
+  padding-bottom: 238px;
+}
+
+/* テキストを3Dより前面に置く。z-indexは同階層で比較されるためpositionが必要 */
+.home-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 肩書き。Figma指定: Noto Sans JP Bold 40px #6D7F99 */
+.home-hero__eyebrow {
+  margin: 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.8;
+  /* 字間を0.02em広げて肩書きらしい余裕を持たせる(埋もれ対策) */
+  letter-spacing: 0.02em;
+  color: var(--color-nav);
+}
+
+
+/* 見出し。Figma指定: DM Serif Display Regular 96px #303A4A 字幅1% */
+/* 改行はspanのdisplay:blockで行う(brではないので1行ごとのズレが効く) */
+.home-hero__title {
+  margin: -8px 0 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--color-title);
+}
+
+/* 見出しの1行。ブロック化して、横ズレ(--indent)と行間(--lh)を1行ごとに持てる */
+/* --lh は「この行のボックスの高さ」。数値が小さいほど次の行が上に詰まる */
+.home-hero__line {
+  display: block;
+  margin-left: var(--indent, 0);
+  /* 親から96pxを継承するため単位なしの数値で書く(推奨記法) */
+  line-height: var(--lh, 1.05);
+}
+
+
+/* 行ごとのズレ指定。この数値だけをいじって階段状のリズムを作る */
+/* 基準値はFigma見本の階段状配置の近似。微調整はこの5つだけでよい */
+.home-hero__line--is {
+  --indent: 15%;
+  --lh: 1.0;
+}
+
+.home-hero__line--how {
+  --indent: 18%;
+  --lh: 1.0;
+}
+
+.home-hero__line--people {
+  --indent: 0;
+  --lh: 1.05;
+}
+
+.home-hero__line--feel {
+  --indent: 20%;
+  --lh: 1.1;
+}
+
+
+
+/* 本文。Figma指定: Zen Kaku Gothic New Medium 24px 行間34px #4E545C */
+.home-hero__lead {
+  /* Figma指定: 上4px */
+  margin: 4px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-body-text);
+}
+
+/* ===== 背景の丸図形 ===== */
+
+/* 共通。円形・本文の邪魔をしない・最背面に置く */
+.home-hero__circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 小。Figma指定: #F7D7D9 透明度70% */
+.home-hero__circle--big {
+  width: 250px;
+  height: 250px;
+  top: 0;
+  left: -5%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+/* 中。Figma指定: #C2B4D3 透明度30% */
+/* top の0px地点は「navの下端」。単位は必ずpx(%だとhome-pageの高さ分飛んで消える) */
+/* -60px で丸の上部がnavの裏側に掛かる。-88px で丸の上端が画面最上部に届く */
+.home-hero__circle--mid {
+  width: 220px;
+  height: 220px;
+  top: -20%;
+  right: 10%;
+  background: rgba(194, 180, 211, 0.3);
+}
+
+/* 大。Figma指定: #D69AA6 透明度30% */
+.home-hero__circle--small {
+  width: 340px;
+  height: 340px;
+  bottom: 30%;
+  right: 15%;
+  background: rgba(214, 154, 166, 0.3);
+}
+
+/* ===== aboutページ ===== */
+
+
+/* 丸の絶対配置の基準 */
+.about-page {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 共通。円形・装飾扱い・最背面 */
+.about-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 大。Figma指定: #C2B4D3 透明度70%。画面上端に掛かる想定なのでtopはpx指定 */
+.about-circle--big {
+  width: 380px;
+  height: 380px;
+  top: -120px;
+  right: -5%;
+  background: rgba(194, 180, 211, 0.7);
+}
+
+/* 小。Figma指定: #F7D7D9 透明度70%。右側やや下 */
+.about-circle--small {
+  width: 260px;
+  height: 260px;
+  bottom: 22%;
+  right: 8%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+/* ===== about本文 ===== */
+
+/* aboutページの先頭セクション。背景をnav領域(上120px)まで引き上げて被せる */
+/* overflowを解除して丸図形がnavの裏側へ回り込めるようにする。横のはみ出しはhtml/bodyが刈る */
+.about {
+  padding-top: 64px;
+  padding-bottom: 200px;
+  position: relative;
+  overflow: visible;
+}
+
+.about::before {
+  content: "";
+  position: absolute;
+  /* 上だけ-120px。ヘッダー(nav)の高さぶん引き上げて、navの背後まで1枚のグラデにする */
+  inset: -120px 0 0 0;
+  background: var(--grad-about);
+  z-index: 0;
+}
+
+/* 本文を丸より前面に。2カラムの並びもここで決める */
+.about .container {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  /* Figma指定: Likes白背景と自己紹介の間が150px */
+  column-gap: 150px;
+  grid-template-columns: 4fr 6fr;
+  align-items: start;
+}
+
+/* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1% */
+.about__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--color-about-title);
+}
+
+/* 肩書き。Figma指定: Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.about__subtitle {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-nav);
+}
+
+/* Likesの白背景。Figma指定: #FFFFFF 透明度52% */
+/* padding参考値: 上下56px 左65px 右111px → 横は%で置き換え(綺麗さ優先) */
+.about__likes {
+  margin-top: 64px;
+  padding: 10% 15% 10% 10%;
+  background: rgba(255, 255, 255, 0.52);
+  border-radius: 24px;
+}
+
+/* Likesタイトル。Figma指定: DM Serif Display Regular 48px #3B4E75 */
+.about__likes-title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 48px;
+  color: var(--color-about-title);
+}
+
+.about__likes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 各項目。ラベル左・星右。文字はFigma指定: 24px Medium 行間34px #4E545C */
+.about__likes-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-body-text);
+}
+
+.about__likes-item+.about__likes-item {
+  margin-top: 16px;
+}
+
+/* 星。Figmaでは Interface/Star アイコン。色指定が無いためタイトル色を仮使用 */
+.about__likes-stars {
+  width: 5.5em;
+  color: var(--color-about-title);
+  letter-spacing: 0.1em;
+  text-align: left
+}
+
+/* Minecraft行。Figma指定: Zen Kaku Gothic New Bold 32px #303A4A。星ではなく∞ */
+.about__likes-item--minecraft {
+  margin-top: 24px;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--color-title);
+}
+
+.about__likes-infinity {
+  width: 3.5em;
+  display: inline-block;
+  text-align: center;
+  font-size: 40px;
+  line-height: 34px;
+}
+
+/* 自己紹介文。Figma指定: Zen Kaku Gothic New Medium 20px 行間41px #4E545C 字幅1% */
+.about__text {
+  margin: 20% 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 41px;
+  letter-spacing: 0.01em;
+  color: var(--color-body-text);
+}
+
+/* 段落間は行間1行ぶん(41px)空ける */
+.about__text+.about__text {
+  margin-top: 41px;
+}
+
+/* ===== storyセクション ===== */
+
+/* Aboutと同じセクション自身の背景方式 */
+.story {
+  position: relative;
+  overflow: hidden;
+  padding-top: 120px;
+  padding-bottom: 160px;
+}
+
+.story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grad-story);
+  z-index: 0;
+}
+
+.story .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1% */
+.story__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--color-about-title);
+  text-align: center
+}
+
+/* 肩書き。Figma指定: Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.story__subtitle {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-nav);
+  text-align: center
+}
+
+/* 帯の置き場所。stageは画面端まで全幅(現在カードを画面端に固定するため) */
+/* 右余白87pxは帯(.story__base)側に持たせる */
+.story__stage {
+  position: relative;
+  z-index: 2;
+  margin-top: 96px;
+}
+
+/* ネイビーの帯。Figma指定: #3B4E75 H307 */
+.story__base {
+  position: relative;
+  height: 307px;
+  margin-right: 87px;
+  background: var(--color-about-title);
+}
+
+/* 帯の上下に走る破線。9px・横方向にグラデ(B1C4D1→D8DDE3→B1C4D1) */
+/* maskのrepeatingで「塗る/空ける」を繰り返して破線にする */
+.story__base::before,
+.story__base::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  height: 9px;
+  background: linear-gradient(90deg, #b1c4d1, #d8dde3, #b1c4d1);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 40px, transparent 40px 64px);
+  mask: repeating-linear-gradient(90deg, #000 0 40px, transparent 40px 64px);
+}
+
+.story__base::before {
+  top: 28px;
+}
+
+.story__base::after {
+  bottom: 28px;
+}
+
+/* カードの並び。白カードは帯の中央、現在カードだけ下寄せ(margin-bottomで実装) */
+.story__cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  height: 100%;
+  padding-left: 5%;
+  padding-right: 0;
+}
+
+/* 白カード。Figma指定: #EEF2F5 W346 H184 */
+.story-card {
+  position: relative;
+  width: 346px;
+  height: 184px;
+  margin: 7% 0 6%;
+  background: #eef2f5;
+  border-radius: 16px;
+  padding: 2px 28px 0;
+}
+
+/* フォルダ風タブ。同じ色で上に19px飛び出す。文字は24px Medium #4E545C */
+/* 基準幅はFigma指定の87pxだが「イベント」等の4文字は入らないので */
+/* 幅は文字に追従させ、最小87pxを保証する(折り返し防止) */
+.story-card__tab {
+  position: absolute;
+  top: -19px;
+  left: 0;
+  min-width: 87px;
+  height: 33px;
+  padding-inline: 10px;
+  background: #eef2f5;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-body-text);
+}
+
+/* カードタイトル。Figma指定: DM Serif Display Regular 32px #4E545C */
+.story-card__title {
+  margin: 15% 0 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--color-body-text);
+}
+
+/* カード本文。Figma指定: Zen Kaku Gothic New Medium 16px #4E545C */
+.story-card__text {
+  margin: 10px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-body-text);
+}
+
+/* 現在カード。Figma指定: #F7D7D9 W165 H118 */
+/* 影(右11・下8・ぼかしなしの#EDCBCD)はbox-shadowで表現 */
+.story-card--current {
+  position: absolute;
+  right: -78px;
+  bottom: 2%;
+  width: 100px;
+  height: 125px;
+  background: #f7d7d9;
+  border-radius: 12px;
+  box-shadow: 11px 8px 0 0 #edcbcd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 現在の文字。Figma指定: Zen Kaku Gothic New Bold 32px #4E545C 縦書き */
+.story-card__now {
+  writing-mode: vertical-rl;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--color-body-text);
+}
+
+/* ===== designセクション ===== */
+
+/* About/Storyと同じセクション自身の背景方式 */
+/* designページの先頭セクション。背景をnav領域(上120px)まで引き上げて被せる */
+.design {
+  position: relative;
+  overflow: visible;
+  padding-bottom: 200px;
+}
+
+.design::before {
+  content: "";
+  position: absolute;
+  /* 上だけ-120px。ヘッダー(nav)の高さぶん引き上げて、navの背後まで1枚のグラデにする */
+  inset: -120px 0 0 0;
+  background: var(--grad-design);
+  z-index: 0;
+}
+
+.design .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 背景の丸2つ。左下ピンク・右上ラベンダー */
+.design-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.design-circle--pink {
+  width: 300px;
+  height: 300px;
+  bottom: -6%;
+  left: 4%;
+  background: rgba(247, 215, 217, 0.8);
+}
+
+.design-circle--purple {
+  width: 380px;
+  height: 380px;
+  top: -15%;
+  right: -5%;
+  background: rgba(194, 180, 211, 0.7);
+}
+
+/* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1%。左揃え */
+.design__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--color-about-title);
+}
+
+/* 肩書き。Figma指定: Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.design__subtitle {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-nav);
+}
+
+/* 丸ボタンの並び。ジグザグはnth-childのmargin-topで上下にずらす */
+.design__buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 96px;
+}
+
+/* 丸ボタン。Figma指定: W257 H257 角丸128。色と文字はinlineで渡す */
+.design__circle {
+  width: 257px;
+  height: 257px;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  /* 押したときの沈み。transformはtransitionでなめらかに戻る */
+  transition: transform 0.15s ease;
+}
+
+/* ホバーで浮き上がる。translateYを上方向へ＋影を少し濃くして浮遊感 */
+.design__circle:hover {
+  transform: translateY(-10px);
+}
+
+.design__circle:active {
+  transform: translateY(-4px) scale(0.93);
+}
+
+/* ジグザグ配置。奇数番目(1,3,5)を上げ、偶数番目(2,4)を下げる */
+.design__circle:nth-child(1) {
+  margin-top: 0;
+}
+
+.design__circle:nth-child(2) {
+  margin-top: 15%;
+}
+
+.design__circle:nth-child(3) {
+  margin-top: 0;
+}
+
+.design__circle:nth-child(4) {
+  margin-top: 15%;
+}
+
+.design__circle:nth-child(5) {
+  margin-top: 0;
+}
+
+/* 丸の中の文字。英語: DM Serif Display Regular 32px / 日本語: Zen Kaku Bold 32px */
+.design__circle-en {
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.design__circle-ja {
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+/* 周囲の不透明部分。押すと閉じる */
+.design__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(30, 36, 48, 0.6);
+  animation: design-backdrop 0.3s ease both;
+}
+
+@keyframes design-backdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* カード。Figma指定: W729 H321 角丸25。画面中央に固定表示 */
+/* transformはinlineで渡す(出発点→中央→戻る)。transitionはここで受ける */
+.design__card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 11;
+  width: 729px;
+  max-width: 92vw;
+  height: 321px;
+  border-radius: 25px;
+  padding: 30px 64px 0;
+  text-align: center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* バツボタン。Figma指定: top38 right50。影はtextShadowで表現 */
+.design__close {
+  position: absolute;
+  top: 38px;
+  right: 50px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* カード内の文字。全て中央揃え */
+.design__card-en {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.design__card-ja {
+  margin: 12px 0 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.design__card-body {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.9;
+}
+
+/* ===== skillsセクション ===== */
+
+/* About/Story/Designと同じセクション自身の背景方式 */
+.skills {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 200px;
+}
+
+.skills::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grad-skills);
+  z-index: 0;
+}
+
+.skills .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 背景の丸2つ。上=ピンク(右上)・下=ラベンダー(左下)、透明度70% */
+.skills-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.skills-circle--top {
+  width: 420px;
+  height: 420px;
+  top: -8%;
+  right: -6%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+.skills-circle--bottom {
+  width: 360px;
+  height: 360px;
+  bottom: -10%;
+  left: -4%;
+  background: rgba(194, 180, 211, 0.7);
+}
+
+/* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1%。中央揃え */
+.skills__title {
+  margin: 0;
+  margin-top: 5%;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: var(--color-about-title);
+}
+
+/* サブタイトル。Figma指定: Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.skills__subtitle {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  color: var(--color-nav);
+}
+
+/* WHAT I USE見出し。Figma指定: Noto Sans JP Bold 24px 行間40px #6D7F99。左揃え */
+.skills__use-heading {
+  margin: 5% 10% 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 40px;
+  color: #4e545c;
+}
+
+/* カードの並び。2列×3行。列幅はカード幅413pxに固定し中央寄せ */
+.skills__cards {
+  display: grid;
+  grid-template-columns: repeat(2, 413px);
+  gap: 35px 10em;
+  justify-content: center;
+  margin-top: 43px;
+}
+
+/* チケット風カード。Figma指定: W413 H279。左揃え */
+.skills-card {
+  position: relative;
+  width: 413px;
+  height: 279px;
+  padding: 36px 60px 0 35px;
+}
+
+/* 左の縦破線。Figma指定: 破線の太さ4 */
+.skills-card::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 8px;
+  border-left: 4px dashed var(--dash);
+}
+
+/* 右の縦破線 */
+.skills-card::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 8px;
+  border-right: 4px dashed var(--dash);
+}
+
+/* カードタイトル。Figma指定: DM Serif Display Regular 32px */
+.skills-card__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+/* カードサブタイ。DM Sans 16px(サイズは仮置き) */
+.skills-card__sub {
+  margin: 10px 0 0;
+  font-family: var(--font-en-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* カード本文。改行は \n を pre-line で再現。サイズは仮置き14px */
+.skills-card__body {
+  margin: 24px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* WHAT I CAN DO見出し。Figma指定: Noto Sans JP Bold 40px #4E545C。左揃え */
+.skills__do-heading {
+  margin: 140px 5% 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.3;
+  color: #4e545c;
+}
+
+/* 2列×3行。セルごとに中央揃え。列全体も中央に置く */
+.skills__can-do {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 56px 96px;
+  max-width: 980px;
+  margin: 56px auto 0;
+  text-align: center;
+}
+
+/* 項目タイトル。Figma指定: DM Serif Display Regular 32px #4E545C */
+.skills-can-do__title {
+  margin: 5% 0 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.2;
+  color: #4e545c;
+}
+
+/* 項目本文。Figma指定: DM Sans Light 16px #4E545C(300はWebフォント未読込のため400相当で表示) */
+.skills-can-do__body {
+  margin: 14px 0 0;
+  font-family: var(--font-en-sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #4e545c;
+  white-space: pre-line;
+}
+
+/* ===== worksセクション ===== */
+
+/* About/Story等と同じセクション自身の背景方式 */
+/* worksページの先頭セクション(このページ唯一のセクション)。
+   箱自体を上120px(margin-top:-120px)伸ばしてnav領域まで背景を1枚で敷き、
+   はみ出しはoverflow:hiddenで全方向刈る。
+   worksはページの一番下でもあるので、overflow:visibleのままだと下に伸ばした丸が
+   ページ末尾を突き抜けて切れずに見え、さらに本文より下に空白のスクロール領域が増える。
+   about/design/minecraftは下のセクションの背景が上から覆うので、そちらは従来方式のまま */
+/* design/aboutと同じ方式に統一。箱は伸ばさず、背景(::before)だけ上に-120px引き上げる */
+/* worksはページの最後のセクションで、下にはみ出す丸があるとページ末尾を突き抜けて */
+/* 空白スクロール領域が増える。そこで一番下の丸はセクション下端ぴったり(bottom:0)に置き */
+/* はみ出し自体をなくした。丸の下端=ページ末尾なので「ページの端で切れた」のと同じ見た目 */
+/* padding-topは「navの下端からの距離」そのままになる(designと同じ数え方) */
+.works {
+  position: relative;
+  overflow: visible;
+  padding-bottom: 200px;
+}
+
+.works::before {
+  content: "";
+  position: absolute;
+  /* 上だけ-120px。designと同じnav領域への引き上げ */
+  inset: -120px 0 0 0;
+  background: var(--grad-works);
+  z-index: 0;
+}
+
+.works .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 背景の丸4つ。上からラベンダー/ピンク/ピンク/ラベンダーの70%。位置は仮置き */
+.works-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.works-circle--1 {
+  width: 420px;
+  height: 420px;
+  top: 2%;
+  right: -8%;
+  background: rgba(194, 180, 211, 0.7);
+}
+
+.works-circle--2 {
+  width: 340px;
+  height: 340px;
+  top: 26%;
+  left: -10%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+.works-circle--3 {
+  width: 380px;
+  height: 380px;
+  top: 52%;
+  right: -6%;
+  background: rgba(247, 215, 217, 0.7);
+}
+
+.works-circle--4 {
+  width: 420px;
+  height: 420px;
+  /* ページ最下部の丸。下端をセクションの下端ぴったりにしてはみ出しを防ぐ */
+  bottom: 0;
+  left: -8%;
+  background: rgba(194, 180, 211, 0.7);
+}
+
+/* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1%。カンプでは左揃え */
+.works__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--color-about-title);
+}
+
+/* サブタイトル。Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.works__subtitle {
+  margin: 16px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-nav);
+}
+
+/* 導入文。見出し=DM Sans SemiBold 40px、本文=Zen Kaku Medium 24px 行間34 */
+.works__intro {
+  margin-top: 64px;
+}
+
+.works__intro-title {
+  margin: 0;
+  font-family: var(--font-en-sans);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.3;
+  color: #4e545c;
+}
+
+.works__intro-body {
+  margin: 16px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: #4e545c;
+  white-space: pre-line;
+}
+
+/* 作品の並び。白カード(526px)+文字列。カードは画面端から88px */
+/* container外に置くため、背景::beforeより手前に出す(z-index) */
+.works__rows {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 120px;
+  margin-top: 96px;
+}
+
+.works__row {
+  display: flex;
+  align-items: center;
+  gap: 10%;
+  justify-content: center;
+}
+
+/* カードが右側のセット(02/04)は反転 */
+.works__row--right {
+  flex-direction: row-reverse;
+}
+
+.works__figure {
+  flex: 0 0 auto;
+  /* 固定526pxをやめてカードに幅を合わせる */
+  width: fit-content;
+  min-width: 0;
+
+}
+
+.works__text {
+  flex: 0 0 600px;
+  min-width: 0;
+  padding-top: 32px;
+}
+
+/* 白カード。Figma指定: W526 H469 白70%。ホバーでカードごと浮き上がる */
+.works-card {
+  position: relative;
+  display: block;
+  width: fit-content;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  padding: 30px 24px 30px 36px;
+  /* ← 上/右/下/左。ここが"作品からの距離" */
+  transition: transform 0.2s ease;
+}
+
+/* 03と04だけ作品からの距離(=カードの余白)を別値に。数値は要調整 */
+.works__row:nth-of-type(3) .works-card,
+.works__row:nth-of-type(4) .works-card {
+  padding: 24px 73px 30px 93px;
+  /* ← 上/右/下/左 03・04の距離はここだけ */
+}
+
+.works__row:nth-of-type(3) .works-card__title,
+.works__row:nth-of-type(4) .works-card__title {
+  margin-right: -73px;
+}
+
+.works__row:nth-of-type(3) .works-card__bar,
+.works__row:nth-of-type(4) .works-card__bar {
+  margin-right: -48px;
+}
+
+.works-card:hover {
+  transform: translateY(-8px);
+}
+
+/* 番号。DM Serif Display Regular 96px #3B4E75 */
+.works-card__num {
+  margin: 0;
+  position: absolute;
+  top: -60px;
+  left: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1;
+  color: var(--color-about-title);
+}
+
+/* 題名。Zen Kaku Gothic New Bold 32px */
+.works-card__title {
+  margin: 8px -24px 0 auto;
+  white-space: nowrap;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.3;
+  color: var(--color-about-title);
+  text-align: right;
+  padding-right: 25px;
+}
+
+/* 作品画像。角丸40。ホバーでカードに加えて画像も少し浮く */
+.works-card__bar {
+  display: block;
+  height: 8px;
+  /* 横線から作品画像までの隙間。旧100pxだとカード内が間延びするので詰めた */
+  margin-bottom: 24px;
+  background: #849bb4;
+}
+
+/* 作品画像の枠。サイズは元データのimgW/imgHをこちらへ移した(01/02=横長・03/04=縦長) */
+.works-card__img {
+  display: block;
+  margin: 0 auto;
+  width: 454px;
+  height: 286px;
+  border-radius: 40px;
+  overflow: hidden;
+  background: #dce4ea;
+  transition: transform 0.2s ease;
+}
+
+
+.works-card:hover .works-card__img {
+  transform: translateY(-4px);
+}
+
+/* 実画像。枠(works-card__img)にぴったり合わせる。比率が違う場合はcoverで覆う(はみ出さない) */
+.works-card__photo {
+  display: block;
+  width: 100%;
+  /* 枠の幅いっぱい=imgW(454) */
+  height: 100%;
+  /* 枠の高さいっぱい=imgH(286) */
+  object-fit: cover;
+  /* 枠と画像の比率が違っても引き伸ばさず覆う */
+}
+
+/* 03/04だけ縦長の枠に差し替える */
+.works__row:nth-of-type(3) .works-card__img,
+.works__row:nth-of-type(4) .works-card__img {
+  width: 339px;
+  height: 348px;
+}
+
+/* カード下の簡単な説明と横線。*/
+.works__desc {
+  margin: 24px -20px 0;
+  margin-left: auto;
+  width: fit-content;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.6;
+  text-align: right;
+  color: var(--color-nav);
+}
+
+/* 横線。長さは元データのlineWをこちらへ移した(基本437px・04だけ290px) */
+.works__desc-line {
+  display: block;
+  width: 437px;
+  height: 5px;
+  margin-top: 7px;
+  margin-left: auto;
+  margin-right: -30px;
+  background: var(--color-nav);
+}
+
+/* 04だけ横線が短い */
+.works__row:nth-of-type(4) .works__desc-line {
+  width: 290px;
+}
+
+/* 概要1セット。タイトルだけ19px飛び出し、本文と横棒で左揃え */
+.works-item {
+  position: relative;
+  padding-left: 19px;
+  margin-bottom: 17px;
+}
+
+.works-item:last-child {
+  margin-bottom: 0;
+}
+
+/* タイトル。Zen Kaku Gothic New Medium 24px 行間34px #6D7F99 */
+.works-item__title {
+  margin: 0 0 17px -19px;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--color-nav);
+}
+
+/* 本文。Zen Kaku Gothic New Medium 20px 行間41px 字幅1% #4E545C */
+.works-item__body {
+  margin: 0 0 8px;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 41px;
+  letter-spacing: 0.01em;
+  color: #4e545c;
+  white-space: pre-line;
+}
+
+/* 横棒。W623 H5 #849BB4 */
+.works-item__bar {
+  display: block;
+  width: 623px;
+  max-width: 100%;
+  height: 5px;
+  background: #849bb4;
+}
+
+/* 本文が二段のセットは間隔を詰める(タイトル→本文3/本文→横棒3) */
+.works-item--two .works-item__title {
+  margin-bottom: 3px;
+}
+
+.works-item--two .works-item__body {
+  margin-bottom: 3px;
+}
+
+/* ===== 05セット。横長カード。左59px空けて右は画面端まで ===== */
+.works-wide {
+  position: relative;
+  margin-left: 59px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.7);
+  min-height: 852px;
+  padding: 72px 48px 48px 40px;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+
+/* 題名下の横棒。左塊の幅いっぱい。題名との間は8px */
+.works-wide__bar {
+  display: block;
+  height: 8px;
+  margin-top: 8px;
+  /* 題名下の横棒。左塊の幅いっぱい。題名との間は8px・下は50px */
+  margin-bottom: 50px;
+  background: #849bb4;
+}
+
+/* 題名。簡単説明と同じ右基準: margin-left:autoで右端に押し付ける */
+.works-wide__title {
+  display: block;
+  margin: 8px 0 8px auto;
+  width: fit-content;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.3;
+  color: var(--color-about-title);
+  text-decoration: none;
+}
+
+/* 左塊。番号→題名→横棒→スライド→簡単説明→横線の縦積み */
+.works-wide__left {
+  flex: 0 0 620px;
+  min-width: 0;
+}
+
+/* 文章列。残り幅すべて */
+.works-wide__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* カルーセル。カーソルでつまんで動かす。中央のスライドが大きい */
+.works-carousel {
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  padding-bottom: 5%;
+}
+
+.works-carousel:active {
+  cursor: grabbing;
+}
+
+.works-carousel__track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* スライド。左右の小さいサイズ W230 H324。3度傾け+柔らかい影 */
+/* スライドはLink(タップで詳細へ)。aタグになるので文字色と下線を打ち消す */
+a.works-slide {
+  text-decoration: none;
+  color: inherit;
+}
+
+.works-slide {
+  flex: 0 0 230px;
+  width: 230px;
+  height: 324px;
+  border-radius: 12px;
+  background: #dce4ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: #6d7f99;
+  box-shadow: 0 10px 24px rgba(60, 70, 90, 0.18);
+  transition: width 0.35s ease, height 0.35s ease, transform 0.35s ease;
+  flex-basis: 230px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* スライド内の実画像。枠(works-slide)にぴったり合わせる。比率違いはcoverで覆う */
+.works-slide__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.works-slide--left {
+  transform: rotate(-3deg);
+}
+
+.works-slide--right {
+  transform: rotate(3deg);
+}
+
+/* 中央のスライド。W269 H380。正面・手前(上層)に浮かぶ */
+.works-slide--center {
+  position: relative;
+  z-index: 1;
+  flex-basis: 269px;
+  width: 269px;
+  height: 380px;
+  transform: none;
+  cursor: default;
+  box-shadow: 0 18px 40px rgba(60, 70, 90, 0.25);
+}
+
+/* ===== Minecraft/Futureページ ===== */
+/* Minecraftセクション。ページの先頭セクションなのでabout/design/worksと同じく背景をnav領域まで引き上げる */
+.minecraft {
+  position: relative;
+  overflow: visible;
+  /* navからタイトルまで124px(指定) */
+  padding-top: 124px;
+  /* 本文からセクション下端まで100px(指定) */
+  padding-bottom: 100px;
+}
+
+.minecraft::before {
+  content: "";
+  position: absolute;
+  /* 上だけ-120px。ヘッダー(nav)の高さぶん引き上げて、navの背後まで1枚のグラデにする */
+  inset: -120px 0 0 0;
+  background: var(--grad-minecraft);
+  z-index: 0;
+}
+
+.minecraft .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Futureセクション。2番目のセクションなのでMinecraftの下端から地続きで敷く */
+.future {
+  position: relative;
+  overflow: hidden;
+  padding-top: 120px;
+  /* 結びの1行からセクション下端まで121px(指定) */
+  padding-bottom: 121px;
+}
+
+.future::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grad-future);
+  z-index: 0;
+}
+
+.future .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 仮置きのタイトル・本文。カンプ確定後に中身ごと差し替える */
+.minecraft__title,
+.future__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Minecraft見出し。DM Serif Display 64px Regular #F5F5F7(指定) */
+.minecraft__title {
+  font-size: 64px;
+  color: #f5f5f7;
+}
+
+/* Future見出し。DM Serif Display 96px Regular #3B4E75 の透明度70%(指定) */
+.future__title {
+  font-size: 96px;
+  color: rgba(59, 78, 117, 0.7);
+}
+
+/* Minecraft:カンプどおり全部中央揃え。サブ見出しと本文ブロック */
+.minecraft .container {
+  text-align: center;
+}
+
+/* ー 私の原点 ー。Zen Kaku Gothic New 24px Medium #DCE4EA。タイトルとの間は0px(指定) */
+.minecraft__sub {
+  margin: 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  color: #dce4ea;
+}
+
+/* 本文。Zen Kaku Gothic New 20px Medium #F5F5F7。私の原点から43px(指定) */
+.minecraft__lead {
+  margin: 43px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #f5f5f7;
+}
+
+/* ===== Future:左に見出し+未来、右に英語小見出し+階段状3行+結びの1行 ===== */
+.future .container {
+  text-align: left;
+}
+
+.future__grid {
+  display: grid;
+  /* 両列とも中身の幅に合わせ、全体をコンテナの横中心へ */
+  grid-template-columns: auto auto;
+  gap: 0 20%;
+  align-items: end;
+  /* 下ぞろえ:縦書き「未来」の下端と結びの行の下端を揃える */
+  justify-content: center;
+  /* 全体を横中心揃えに */
+}
+
+.future__title {
+  margin: 0;
+}
+
+/* 未来。Zen Kaku Gothic New 128px Bold #3B4E75(指定) */
+/* 未来。Zen Kaku Gothic New 128px Bold #3B4E75。縦書きでFutureの左端に揃える */
+.future__kanji {
+  margin: 0;
+  margin-top: 40px;
+  /* letter-spacingは最後の文字「来」の後ろにも1文字分空くので、 */
+  /* margin-bottomで相殺する。これをしないと下ぞろえで「来」だけ下に垂れる */
+  margin-bottom: -50px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-jp-body);
+  font-weight: 700;
+  font-size: 128px;
+  line-height: 1;
+  letter-spacing: 50px;
+  color: #3b4e75;
+}
+
+/* I want to...。Noto Sans JP 40px Bold #6D7F99(指定) */
+.future__sub {
+  margin: 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 40px;
+  color: #6d7f99;
+}
+
+/* I want to...+階段3行を合わせたブロック。上160px・右227px(指定) */
+.future__main {
+  margin-top: 82px;
+}
+
+/* 階段状の3行。DM Sans 40px Semibold #4E545C(指定) */
+/* 上から90px/120px/160pxの字下げ+行間26px(指定) */
+.future__step {
+  margin: 26px 0 0;
+  font-family: var(--font-en-sans);
+  font-weight: 600;
+  font-size: 40px;
+  color: #4e545c;
+}
+
+.future__step:nth-of-type(2) {
+  margin-left: 91px;
+}
+
+.future__step:nth-of-type(3) {
+  margin-left: 211px;
+}
+
+.future__step:nth-of-type(4) {
+  margin-left: 371px;
+}
+
+/* 結びの1行。DM Sans 40px Regular #6D7F99。階段3行との間は44px(指定) */
+.future__last {
+  /* 列幅に影響させず1行で見せる(width:0+nowrapで右へ自然にあふれる) */
+  /* Future組枠寄りへ置くため左へ出す量だけマイナスmargin */
+  margin: 44px 0 0 -240px;
+  width: 0;
+  white-space: nowrap;
+  font-family: var(--font-en-sans);
+  font-weight: 400;
+  font-size: 40px;
+  color: #6d7f99;
+}
+
+/* ===== contactページ ===== */
+/* 背景はaboutと同じ1枚のグラデ。先頭がnav領域と接するので上だけ-120px引き上げる */
+.contact-page {
+  position: relative;
+  overflow: visible;
+  padding-top: 124px;
+  padding-bottom: 160px;
+}
+
+.contact-page::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 0 0;
+  background: var(--grad-contact);
+  z-index: 0;
+}
+
+/* 本文をグラデより前面に */
+.contact-page .container {
+  position: relative;
+  z-index: 2;
+  /* 全体の左右幅84px(指定)。container標準の64pxを上書き */
+  padding-inline: 84px;
+}
+
+/* 左=案内列、右=フォームカード。Contactとフォーム四角はtop揃え(指定) */
+.contact__grid {
+  display: grid;
+  /* 右列は確定幅560px(minmax(0,...)で内容が押し広げるのを防ぐ) */
+  /* 送信ボタンの左右23pxのはみ出しは負マージン(margin: 42px -23px 0)で表現する */
+  grid-template-columns: auto minmax(0, 560px);
+  gap: 0 96px;
+  align-items: start;
+}
+
+/* ---- 左:案内列(全部左揃え・指定) ---- */
+
+/* Contact。DM Serif Display 64px Regular #3B4E75(指定) */
+.contact__title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+  color: #3b4e75;
+}
+
+/* お問い合わせ ー。Zen Kaku Gothic New 24px Medium #6D7F99(指定) */
+.contact__subtitle {
+  margin: 10px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 24px;
+  color: #6d7f99;
+}
+
+/* 小さなきっかけから、お気軽に。DM Sans 40px Semibold #4E545C(指定) */
+.contact__catch {
+  margin: 58px 0 0;
+  font-family: var(--font-en-sans);
+  font-weight: 600;
+  font-size: 40px;
+  color: #4e545c;
+}
+
+/* デザインのこと〜。本文。棒の上まで26px(右列の並びは0/58/26…) */
+.contact__body {
+  margin: 26px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.8;
+  color: #4e545c;
+}
+
+/* 区切り棒。横487px #D9D9D9(指定)。本文から36px */
+.contact__bar {
+  width: 487px;
+  height: 1px;
+  margin: 36px 0 0;
+  background: #d9d9d9;
+}
+
+/* メッセージを確認後〜。Zen Kaku Gothic New 20px Medium #4E545C(指定) */
+/* 「確認後」だけ#6D7F99(指定)。棒から44px */
+.contact__note {
+  margin: 44px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.8;
+  color: #4e545c;
+}
+
+.contact__accent {
+  color: #6d7f99;
+}
+
+/* 2本目の棒。本文から47px */
+.contact__note+.contact__bar {
+  margin: 47px 0 0;
+}
+
+/* こんなことをお話しできたら嬉しいです。DM Sans 40px Semibold #4E545C(指定) */
+/* 棒から36px */
+.contact__topic-title {
+  margin: 36px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 700;
+  font-size: 32px;
+  color: #4e545c;
+}
+
+/* 3項目リスト。Zen Kaku Gothic New 20px Medium #6D7F99(指定)。16px間隔 */
+.contact__topics {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.8;
+  color: #6d7f99;
+}
+
+/* ---- 右:フォームカード ---- */
+
+/* フォーム背景#F8FAFC・角20px・ドロップシャドウ#6D7F99の30%(指定) */
+.contact__card {
+  background: #f8fafc;
+  border-radius: 20px;
+  padding: 58px 79px 58px 65px;
+  /* 内容は上下58px。送信ボタンから左79px右65px...ボタン側で調整 */
+  box-shadow: 4px 4px 5.8px 5px rgba(109, 127, 153, 0.3);
+}
+
+/* お問い合わせフォーム。Zen Kaku Gothic New 20px Bold #3B4E75(指定) */
+.contact__form-title {
+  margin: 0 0 51px;
+  font-family: var(--font-jp-body);
+  font-weight: 700;
+  font-size: 32px;
+  text-align: center;
+  color: #3b4e75;
+}
+
+/* ラベル(お名前等)。Zen Kaku Gothic New 16px Bold #4E545C(指定) */
+/* 必須との間は9px。四角(入力欄)の左端に揃える */
+.contact__label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 8px;
+  font-family: var(--font-jp-body);
+  font-weight: 700;
+  font-size: 16px;
+  color: #4e545c;
+}
+
+/* 必須。Noto Sans JP 14px Bold #CD9EBE(指定) */
+.contact__required {
+  /* W48 H22・太さ1内側・4px角の四角(指定) */
+  flex: none;
+  width: 48px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cd9ebe;
+  border-radius: 4px;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 14px;
+  color: #cd9ebe;
+}
+
+/* 入力欄。角12px(指定)。プレースホルダ Zen Kaku Gothic New 16px Medium #849BB4(指定) */
+.contact__input,
+.contact__textarea {
+  width: 100%;
+  border: 1px solid #ccd6df;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 16px;
+  color: #4e545c;
+  background: #f8fafc;
+}
+
+.contact__textarea {
+  resize: vertical;
+}
+
+.contact__input::placeholder,
+.contact__textarea::placeholder {
+  color: #849bb4;
+}
+
+/* 例(プレースホルダ)の文字と必須バッジを横中央で揃える。入力欄の文字位置は左17px */
+.contact__input,
+.contact__textarea {
+  padding-left: 17px;
+}
+
+.contact__required {
+  /* ラベル行の中で入力欄の文字(左17px)と横中央が揃うよう、
+     バッジ中心を17px+入力欄文字幅/2に持ってくる */
+  margin-left: 4px;
+  /* 微調整用。PCで見てずれていたらここを直す */
+}
+
+/* 送信するボタン。W462 H60・Zen Kaku Gothic New 16px Medium #CD9EBE(指定) */
+/* 線#CD9EBE太さ2内側・シャドウ(x2 y4 ぼかし4 広がり2 #CD9EBE) */
+/* 上の四角から21pxずつ左右飛び出す=カード内容幅+42pxを左右マイナスマージンで実現 */
+.contact__submit {
+  display: block;
+  width: 462px;
+  height: 60px;
+  margin: 42px -23px 0;
+  border: 2px solid #cd9ebe;
+  border-radius: 12px;
+  background: #f8fafc;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 16px;
+  color: #cd9ebe;
+  box-shadow: 2px 4px 4px 2px #cd9ebe;
+  cursor: pointer;
+}
+
+/* ホバーとクリック(press)で背景と文字色を入れ替える。 */
+/* 背景=現文字色(#CD9EBE)・文字=現背景色(#F8FAFC)。transitionでふんわり切替 */
+.contact__submit:hover,
+.contact__submit:active {
+  background: #cd9ebe;
+  color: #f8fafc;
+}
+
+.contact__submit {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.contact__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.contact__error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #cd9ebe;
+}
+
+.contact__done {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 15px;
+  color: #3b4e75;
+}
+
+/* ---- 詳細ページ(01〜05) ---- */
+
+/* 5作品分の背景。カンプ指定: 01=#0C2434→#174767→#22699A / 02=#F5F5F7→#B1C4D1→#849BB4→#C2B4D3 */
+/* 03=#F19FD0→#E2EBFA / 04=#769A81単色 / 05=#C19F63→#935144。方向はいずれも上→下 */
+:root {
+  --grad-detail-01: linear-gradient(to bottom,
+      #0c2434 0%,
+      #174767 55%,
+      #22699a 100%);
+
+  --grad-detail-02: linear-gradient(to bottom,
+      #f5f5f7 0%,
+      #b1c4d1 40%,
+      #849bb4 75%,
+      #c2b4d3 100%);
+
+  --grad-detail-03: linear-gradient(to bottom,
+      #f19fd0 0%,
+      #e2ebfa 100%);
+
+  --grad-detail-04: linear-gradient(to bottom,
+      #769a81 0%,
+      #769a81 100%);
+
+  --grad-detail-05: linear-gradient(to bottom,
+      #c19f63 0%,
+      #935144 100%);
+}
+
+/* 詳細ページはカンプに共通navが無い(戻るボタンだけ)。headerとnav帯の丸を非表示にする */
+body:has(.detail) .header {
+  display: none;
+}
+
+body:has(.detail) .top-scenery {
+  display: none;
+}
+
+/* セクション自身の背景方式。表示中の作品のグラデを--grad-detailに入れて::beforeで敷く */
+/* padding-topは置かない。ヘッダー行(.detail__head)のmargin-top:50pxだけでtop50pxを取る */
+/* ::beforeの-120pxは背景を画面上端まで引き上げるための値なのでそのまま残す */
+.detail {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 200px;
+}
+
+.detail::before {
+  content: "";
+  position: absolute;
+  /* 上だけ-120px。背景が画面上端から1枚で始まるようにする */
+  inset: -120px 0 0 0;
+  background: var(--grad-detail, #f5f5f7);
+  z-index: 0;
+}
+
+.detail--01 {
+  --grad-detail: var(--grad-detail-01);
+}
+
+.detail--02 {
+  --grad-detail: var(--grad-detail-02);
+}
+
+.detail--03 {
+  --grad-detail: var(--grad-detail-03);
+}
+
+.detail--04 {
+  --grad-detail: var(--grad-detail-04);
+}
+
+.detail--05 {
+  --grad-detail: var(--grad-detail-05);
+}
+
+.detail .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ヘッダー行。大見出し(左端70px)と戻る(右針100px)を同じ列・縦中央揃えで並べる */
+/* topは50px取る。左右はcontainer(64px)からではなくページ基準の指定なので、 */
+/* ネガティブマージンでcontainerの余白を打ち消して実距離を合わせる */
+.detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 50px;
+}
+
+/* 大見出しの左端は70px。containerの余白64pxと差し引きして+6pxで実距離を出す */
+.detail__title {
+  margin-left: 6px;
+}
+
+/* 戻るの右針は100px。containerの右端64pxから内側へ36px寄せる(+36pxで実距離100px) */
+.detail__back {
+  margin-right: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.detail__back:hover {
+  opacity: 0.7;
+}
+
+.detail__back-icon {
+  display: block;
+  width: 37px;
+  height: 37px;
+}
+
+/* 大見出し。カンプ指定: Zen Kaku Gothic New 96px Bold 白。位置は.detail__head行で決める */
+.detail__title {
+  margin: 0;
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 96px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+/* 05の各作品ブロックの間隔 */
+.detail__block+.detail__block {
+  margin-top: 140px;
+}
+
+/* 05の各作品名。制作概要の下線の下に入れる。下線から22px・次の項目(制作物)との間も22px */
+/* フォントはサブサブタイ(制作物/制作目的等)と同じDM Sans。太さSemiBold(600)・24px */
+.detail__ov-work {
+  margin: 22px 0 22px;
+  font-family: var(--font-en-sans);
+  font-weight: 600;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+/* 上段=左に作品画像・右に制作概要の2カラム */
+/* タイトルとの幅70px。下サブタイ(制作時の工夫)との幅90px=下46px+枠組み間44px */
+.detail__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 64px;
+  margin-top: 70px;
+  margin-bottom: 46px;
+}
+
+/* 作品画像。柔らかい影で浮かせる。左右の距離は作品ごとにカンプ指定 */
+.detail__photo {
+  width: 460px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 20px 44px rgba(20, 30, 45, 0.3);
+}
+
+/* 画像列。2枚構成(01)はPC版+SP版を横に並べる。top揃え・間40px */
+.detail__photos {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  flex-shrink: 0;
+}
+
+/* 作品実体へのボタン群。PC版画像の右下に重ねる(指定) */
+/* ラッパー基準なので01の2枚構成でもPC版画像側に収まる(SP画像に重ならない) */
+.detail__photo-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.detail__links {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+  z-index: 2;
+}
+
+.detail__link {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: #174767;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.detail__link:hover,
+.detail__link:active {
+  background: #174767;
+  color: #ffffff;
+}
+
+/* 01のPC版画像。カンプ指定: W637 H413 */
+.detail--01 .detail__photo {
+  width: 637px;
+  height: 413px;
+  object-fit: cover;
+}
+
+/* 01のスマホ版画像。カンプ指定: W215 H463。PC版とtop揃えで間40px */
+.detail--01 .detail__photo--sp {
+  width: 215px;
+  height: 463px;
+  object-fit: cover;
+}
+
+/* 01だけ画像の下は140px(=96+44)。右側(概要)の下は共通の90px */
+.detail--01 .detail__main {
+  margin-bottom: 96px;
+}
+
+/* 01の右側(概要列)だけ右72px */
+.detail--01 .detail__ov {
+  margin-right: 72px;
+}
+
+/* 02の画像。カンプ指定: W637 H413 */
+.detail--02 .detail__photo-wrap {
+  /* marginは画像でなくラッパー側に置く。ラッパー幅=画像幅になり、 */
+  /* ボタンのright:10pxが画像そのものの右端基準になる */
+  margin-right: 66px;
+}
+
+.detail--02 .detail__photo {
+  width: 637px;
+  height: 413px;
+  object-fit: cover;
+}
+
+/* 03,04の画像。カンプ指定: W408 H410 */
+.detail--03 .detail__photo,
+.detail--04 .detail__photo {
+  width: 408px;
+  height: 410px;
+  object-fit: cover;
+  margin-left: 120px;
+  margin-right: 66px;
+}
+
+/* 05の画像。カンプ指定: W290 H410 */
+.detail--05 .detail__photo {
+  width: 290px;
+  height: 410px;
+  object-fit: cover;
+  margin-left: 66px;
+  margin-right: 66px;
+}
+
+/* 概要列。overflow:hiddenで下線の245pxぶんのはみ出しが隣の領域に出ないように刈る */
+.detail__ov {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* セクション見出し(サブタイ)。カンプ指定: Zen Kaku Gothic New 32px Bold 白+下線 */
+/* サブタイ(見出し)。下線=文字の終わりから右へ245pxぶん */
+/* border-bottomはブロック幅いっぱいまで伸びるため、見出しをfit-content(文字幅)+ */
+/* 右padding245pxにして、borderの長さ自体を「文字+245px」にする */
+/* 絶対配置を使わないので横スクロールや画面外への棒が出ない */
+/* 見出しは1行固定(nowrap)。01のように概要列が狭い場合でも245pxの飛び出しで */
+/* 文字が折り返して縦2行になる事故を防ぐ */
+.detail__ov-title,
+.detail__sec-title {
+  margin: 0;
+  width: fit-content;
+  white-space: nowrap;
+  padding-bottom: 12px;
+  /* この右paddingぶんが下線の「文字の終わりから245px」の正体 */
+  padding-right: 245px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+  font-family: var(--font-jp-bold);
+  font-weight: 700;
+  font-size: 32px;
+  color: #ffffff;
+}
+
+/* 枠組み内の見出し(セクション側)だけ縦棒から8px */
+.detail__sec-title {
+  margin: 0;
+}
+
+/* 枠組み間の幅。概要側(見出し直後+項目同士)は22px。下部3セクション同士は44px */
+.detail__ov-title+.detail__ov-item,
+.detail__ov-item+.detail__ov-item {
+  margin-top: 22px;
+}
+
+.detail__sec+.detail__sec {
+  margin-top: 44px;
+}
+
+/* サブサブタイ。カンプ指定: DM Sans 20px Regular 白。縦棒から22px */
+.detail__ov-label {
+  margin: 0;
+  font-family: var(--font-en-sans);
+  font-weight: 400;
+  font-size: 20px;
+  color: #ffffff;
+}
+
+/* 本文。カンプ指定: Zen Kaku Gothic New 13px Medium #F5F5F7 */
+.detail__ov-text {
+  margin: 7px 0 0;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #f5f5f7;
+}
+
+/* 下部の3セクション。枠組み同士44px */
+.detail__sec-body {
+  margin: 22px 0 0;
+  /* データ内の\nで改行を再現する */
+  white-space: pre-line;
+  font-family: var(--font-jp-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #f5f5f7;
+}
