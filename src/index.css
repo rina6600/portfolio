@@ -219,22 +219,14 @@ body:has(.home-page) {
   mask: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 
-/* nav帯のグラデは「表示中ページの先頭グラデ」と同じ値に差し替える。
-   下端はマスクで透明にフェードするので、下のセクション背景(同色)へ継ぎ目なく溶け込む */
-body:has(.about) .top-scenery__grad {
-  background: var(--grad-about);
-}
-
-body:has(.design) .top-scenery__grad {
-  background: var(--grad-design);
-}
-
-body:has(.works) .top-scenery__grad {
-  background: var(--grad-works);
-}
-
+/* about/design/works/contactは各セクションの::beforeがnav領域まで背景を敷く。
+   hero帯も残すと同じグラデが同じ領域に2回塗られて濃い帯になる(worksで顕著)ので非表示。
+   navの背後の丸(top-scenery__circle)だけは残す */
+body:has(.about) .top-scenery__grad,
+body:has(.design) .top-scenery__grad,
+body:has(.works) .top-scenery__grad,
 body:has(.contact-page) .top-scenery__grad {
-  background: var(--grad-contact);
+  display: none;
 }
 
 body:has(.home-page) .top-scenery,
@@ -1001,7 +993,6 @@ body:has(.future) .top-scenery {
 /* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1%。中央揃え */
 .skills__title {
   margin: 0;
-  margin-top: 5%;
   font-family: var(--font-en-serif);
   font-weight: 400;
   font-size: 96px;
@@ -2221,6 +2212,7 @@ body:has(.detail) .top-scenery {
 
 .detail__links {
   position: absolute;
+  /* 画像の右端から20pxの位置に右端を揃える(ユーザーPC側で変更) */
   right: 20px;
   bottom: 24px;
   display: flex;
