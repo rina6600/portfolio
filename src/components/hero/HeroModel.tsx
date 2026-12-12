@@ -5,7 +5,9 @@ import { useGLTF } from "@react-three/drei";
 import type { Group } from "three";
 
 // public/models に置いたファイル名と一致させる
-const MODEL_URL = "/models/LP.glb";
+// ベースパス対応: GitHub Pagesのサブパス(/portfolio/)でも正しいURLになる。
+// BASE_URLはローカルでは"/"、公開では"/portfolio/"が入り、末尾に"/"付きなので連結だけ
+const MODEL_URL = `${import.meta.env.BASE_URL}models/LP.glb`;
 
 type HeroModelProps = {
     rotationSpeed?: number; // 1秒あたりの回転量（ラジアン）
@@ -15,7 +17,7 @@ type HeroModelProps = {
 
 function HeroModel({
     rotationSpeed = 0.20,
-    floatHeight = 0.15,
+    floatHeight = 0.12,
     scale = 1,
 }: HeroModelProps) {
     const groupRef = useRef<Group>(null);
