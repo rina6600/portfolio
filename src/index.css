@@ -196,21 +196,7 @@ body:has(.home-page) {
   background-attachment: fixed;
 }
 
-/* 転移先ページのnavの背後のhero風の丸。homeは自分の丸(home-hero__circle)を持つのでhomeでは非表示 */
-/* Minecraft/Futureは暗い下地のページなので丸も非表示 */
-/* .top-scenery {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  /* 高さはnav帯(120px)+フェード分。下端で各ページの背景グラデに溶け込ませる */
-height: 280px;
-/* セクションの背景(::before z0)より手前・本文コンテナ(z2)より奥。homeの丸と同じ挟まり方 */
-z-index: 1;
-pointer-events: none;
-}
 
-*/
 
 /* heroグラデの帯。下端を透明にフェードさせ、各ページの背景グラデとの段差を消す */
 .top-scenery__grad {
