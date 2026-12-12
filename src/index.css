@@ -220,12 +220,12 @@ body:has(.home-page) {
 }
 
 /* about/design/works/contactは各セクションの::beforeがnav領域まで背景を敷く。
-   hero帯も残すと同じグラデが同じ領域に2回塗られて濃い帯になる(worksで顕著)ので非表示。
-   navの背後の丸(top-scenery__circle)だけは残す */
-body:has(.about) .top-scenery__grad,
-body:has(.design) .top-scenery__grad,
-body:has(.works) .top-scenery__grad,
-body:has(.contact-page) .top-scenery__grad {
+   top-scenery(hero帯+トップと同じ丸)を重ねると同じ色が2回塗られてnav下に濃い帯や
+   トップと同じ丸が浮き出るので、サブページでは丸ごと非表示にする */
+body:has(.about) .top-scenery,
+body:has(.design) .top-scenery,
+body:has(.works) .top-scenery,
+body:has(.contact-page) .top-scenery {
   display: none;
 }
 
