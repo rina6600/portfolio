@@ -108,7 +108,7 @@ function DesignPage() {
             {/* カード。activeがある間だけ描画。backdropは周囲の不透明部分 */}
             {active !== null && (
                 <>
-                    <div className="design__backdrop" onClick={close} />
+                    <div className={closing ? "design__backdrop design__backdrop--closing" : "design__backdrop"} onClick={close} />
 
                     <div
                         className={closing ? "design__card design__card--closing" : "design__card"}

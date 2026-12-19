@@ -35,13 +35,14 @@ const details: Record<string, WorkDetail> = {
         title: "SLATE",
         blocks: [
             {
-                img: "/imager/work01.png",
-                imgSp: "/imager/work01_sp.png",
+                img: `${import.meta.env.BASE_URL}imager/work01.png`,
+                imgSp: `${import.meta.env.BASE_URL}imager/work01_sp.png`,
                 title: "",
                 links: [
-                    { label: "ページを見る", url: "https://rina6600.github.io/slate-contact/" },
-                    { label: "GitHub", url: "https://github.com/rina6600/slate-contact.git" },
-                    { label: "Figma", url: "https://www.figma.com/design/AxaDDcFpX9tFHVmYssBXGx/TS%E8%AA%B2%E9%A1%8C?node-id=122-35&t=IfOuOBoAUJ1frkTc-1" },
+                    // URLはリポジトリに出さないため.envから読む(値はローカルとGitHub Secretsで管理)
+                    { label: "ページを見る", url: String(import.meta.env.VITE_SLATE_SITE_URL ?? "") },
+                    { label: "GitHub", url: String(import.meta.env.VITE_SLATE_GITHUB_URL ?? "") },
+                    { label: "Figma", url: String(import.meta.env.VITE_SLATE_FIGMA_URL ?? "") },
                 ],
                 overview: [
                     { label: "制作物", text: "近未来的なIT企業のWebサイト" },
@@ -70,12 +71,13 @@ const details: Record<string, WorkDetail> = {
         title: "Portfolio",
         blocks: [
             {
-                img: "../imager/work02.png",
+                img: `${import.meta.env.BASE_URL}imager/work02.png`,
                 title: "",
                 links: [
-                    { label: "ページを見る", url: "https://rina6600.github.io/portfolio/" },
-                    { label: "GitHub", url: "https://github.com/rina6600/portfolio.git" },
-                    { label: "Figma", url: "https://www.figma.com/design/AxaDDcFpX9tFHVmYssBXGx/TS%E8%AA%B2%E9%A1%8C?node-id=218-28&t=IfOuOBoAUJ1frkTc-1" },
+                    // URLはリポジトリに出さないため.envから読む(値はローカルとGitHub Secretsで管理)
+                    { label: "ページを見る", url: String(import.meta.env.VITE_PORTFOLIO_SITE_URL ?? "") },
+                    { label: "GitHub", url: String(import.meta.env.VITE_PORTFOLIO_GITHUB_URL ?? "") },
+                    { label: "Figma", url: String(import.meta.env.VITE_PORTFOLIO_FIGMA_URL ?? "") },
                 ],
                 overview: [
                     { label: "制作物", text: "自己紹介・作品紹介のWebサイト" },
@@ -104,7 +106,7 @@ const details: Record<string, WorkDetail> = {
         title: "コスメ販促バナー",
         blocks: [
             {
-                img: "/imager/work03.png",
+                img: `${import.meta.env.BASE_URL}imager/work03.png`,
                 title: "",
                 overview: [
                     { label: "制作物", text: "化粧品のプロモーションバナー" },
@@ -133,7 +135,7 @@ const details: Record<string, WorkDetail> = {
         title: "旅行サイト販促バナー",
         blocks: [
             {
-                img: "/imager/work04.png",
+                img: `${import.meta.env.BASE_URL}imager/work04.png`,
                 title: "",
                 overview: [
                     { label: "制作物", text: "旅行サイト向けプロモーションバナー" },
@@ -162,7 +164,7 @@ const details: Record<string, WorkDetail> = {
         title: "飲食店の販促・告知",
         blocks: [
             {
-                img: "/imager/work05_1.png",
+                img: `${import.meta.env.BASE_URL}imager/work05_1.png`,
                 title: "丹波の黒枝豆とビールセット",
                 overview: [
                     { label: "制作物", text: "店舗メニュー・販促物" },
@@ -185,7 +187,7 @@ const details: Record<string, WorkDetail> = {
                 ],
             },
             {
-                img: "/imager/work05_2.png",
+                img: `${import.meta.env.BASE_URL}imager/work05_2.png`,
                 title: "ハモの煮付け＋日本酒",
                 overview: [
                     { label: "制作物", text: "店舗メニュー・販促物" },
@@ -208,7 +210,7 @@ const details: Record<string, WorkDetail> = {
                 ],
             },
             {
-                img: "/imager/work05_3.png",
+                img: `${import.meta.env.BASE_URL}imager/work05_3.png`,
                 title: "営業時間延長のお知らせ",
                 overview: [
                     { label: "制作物", text: "SNS配信用/店舗掲示物" },
@@ -271,7 +273,8 @@ function WorkDetailPage() {
                                     <img className="detail__photo" src={block.img} alt={block.title || data.title} />
                                     {block.links && (
                                         <div className="detail__links">
-                                            {block.links.map((link) => (
+                                            {/* URL未設定(envが空)のボタンは表示しない(Figma確定まで非表示) */}
+                                            {block.links.filter((link) => link.url).map((link) => (
                                                 <a key={link.label} className="detail__link" href={link.url} target="_blank" rel="noopener noreferrer">
                                                     {link.label}
                                                 </a>

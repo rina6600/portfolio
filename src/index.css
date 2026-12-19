@@ -196,8 +196,6 @@ body:has(.home-page) {
   background-attachment: fixed;
 }
 
-
-
 /* heroグラデの帯。下端を透明にフェードさせ、各ページの背景グラデとの段差を消す */
 .top-scenery__grad {
   position: absolute;
@@ -877,6 +875,26 @@ body:has(.future) .top-scenery {
   }
 }
 
+/* 閉じる時のフェード。backdrop(周囲の暗いグラデ)が突然消えるのを防ぐ */
+.design__backdrop--closing {
+  animation: design-backdrop-out 0.3s ease both;
+}
+
+@keyframes design-backdrop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* 閉じる時はカードも透明化しながらボタンへ戻る */
+.design__card--closing {
+  opacity: 0;
+}
+
 /* カード。Figma指定: W729 H321 角丸25。画面中央に固定表示 */
 /* transformはinlineで渡す(出発点→中央→戻る)。transitionはここで受ける */
 .design__card {
@@ -890,7 +908,7 @@ body:has(.future) .top-scenery {
   border-radius: 25px;
   padding: 30px 64px 0;
   text-align: center;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
 }
 
 /* バツボタン。Figma指定: top38 right50。影はtextShadowで表現 */
@@ -981,6 +999,7 @@ body:has(.future) .top-scenery {
 /* タイトル。Figma指定: DM Serif Display Regular 96px #3B4E75 字幅1%。中央揃え */
 .skills__title {
   margin: 0;
+  margin-top: 5%;
   font-family: var(--font-en-serif);
   font-weight: 400;
   font-size: 96px;
@@ -1562,11 +1581,12 @@ a.works-slide {
 }
 
 .works-slide--left {
-  transform: rotate(-3deg);
+  /* var(--tilt)=ドラッグ速度からの傾き(WorksPage.tsxが設定)。無い時は0 */
+  transform: rotate(calc(-3deg + var(--tilt, 0deg)));
 }
 
 .works-slide--right {
-  transform: rotate(3deg);
+  transform: rotate(calc(3deg + var(--tilt, 0deg)));
 }
 
 /* 中央のスライド。W269 H380。正面・手前(上層)に浮かぶ */
@@ -1576,7 +1596,7 @@ a.works-slide {
   flex-basis: 269px;
   width: 269px;
   height: 380px;
-  transform: none;
+  transform: rotate(var(--tilt, 0deg));
   cursor: default;
   box-shadow: 0 18px 40px rgba(60, 70, 90, 0.25);
 }
@@ -2354,4 +2374,62 @@ body:has(.detail) .top-scenery {
   font-size: 16px;
   line-height: 1.9;
   color: #f5f5f7;
+}
+
+
+
+/* ページ遷移カーテン(Curtains再現)。全ページの上に固定で敷く幕。
+   motion版はこの基本形のみ使い、動きはPageTransition.tsxのanimate()が担当
+   (all版は別プロジェクトのindex.cssに.pt--cover/.pt--revealを定義) */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: var(--grad-home);
+  visibility: hidden;
+  transform: translateY(100%);
+}
+
+/* 覆う・抜けるのアニメはMotionのanimate()で動かすため、
+   all版で使うCSSクラス(.pt--cover/.pt--reveal/.pt--snap)はここには不要 */
+
+/* デモ用キーフレーム(all版の.pt--reveal相当の見た目。実行はMotion側) */
+
+/* motion版: 覆い=0.35s・抜け=0.55sはPageTransition.tsxのCOVER/REVEALで管理 */
+
+/* ===== ローディング画面(motion.dev Ripple再現)。初回アクセス時だけ表示 ===== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  /* 遷移カーテン(.pt)より上に敷く */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--grad-home);
+}
+
+.loader__ripple-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.loader__ripple,
+.loader__ripple-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 5px solid #849bb4;
+  /* グラデ中間の青系。薄色だと背景に溶けるため */
+  opacity: 0;
+}
+
+/* motion版: 輪の動きはLoadingRipple.tsxのanimate()が担当(ここは基本形のみ) */
+
+/* ドラッグ中は傾き(--tilt)を滑らかに追わせるためtransformだけトランジションを切る。
+   幅・高さのトランジションは残す(中央入替のふわっと感は維持) */
+.works-carousel--dragging .works-slide {
+  transition: width 0.35s ease, height 0.35s ease;
 }

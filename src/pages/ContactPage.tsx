@@ -26,7 +26,7 @@ function ContactPage() {
                     <div className="contact__intro">
                         <h1 className="contact__title">Contact</h1>
                         <p className="contact__subtitle">お問い合わせー</p>
-                        <p className="contact__catch">小さなきっかけから、お気軽に。</p>
+                        <p className="contact__catch" data-split-wavy>小さなきっかけから、お気軽に。</p>
                         <p className="contact__body">
                             デザインのこと、何気ないご質問やご感想も、
                             <br />
@@ -39,7 +39,7 @@ function ContactPage() {
                             いただいたご連絡には、一つひとつ丁寧に対応いたします。
                         </p>
                         <div className="contact__bar" aria-hidden="true" />
-                        <p className="contact__topic-title">こんなことをお話しできたら嬉しいです</p>
+                        <p className="contact__topic-title" data-split-wavy>こんなことをお話しできたら嬉しいです</p>
                         <ul className="contact__topics">
                             <li>・デザインや制作についてのこと</li>
                             <li>・アイデアやイメージの共有</li>

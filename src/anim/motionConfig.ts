@@ -19,9 +19,9 @@ export type MotionEntry = {
 export const motionConfig: MotionEntry[] = [
     {
         name: "ページ見出しと導入",
-        selector: ".container > *",
+        selector: ".container > *:not([data-split])",
         keyframes: { opacity: [0, 1], y: [28, 0] },
-        options: { duration: 0.7, delay: 0, stagger: 0.1, ease: [0.22, 1, 0.36, 1] },
+        options: { duration: 0.7, delay: 0, stagger: 0.05, ease: [0.22, 1, 0.36, 1] },
     },
     {
         name: "作品の行",

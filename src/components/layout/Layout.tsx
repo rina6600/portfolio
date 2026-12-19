@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 // ↓Motion版アニメ(このコピー専用の変更)。消したければこのimportと下の<RevealMotion />を外すだけ
 import RevealMotion from "../../anim/RevealMotion";
+// ↓ページ遷移カーテン(Curtains: Mixed effects再現)
+import PageTransition from "../../anim/PageTransition";
 import Header from "./Header";
 
 function Layout() {
@@ -17,6 +19,7 @@ function Layout() {
     return (
         <>
             <RevealMotion />
+            <PageTransition />
             {/* navの背後のhero風のグラデ帯+丸。homeとMinecraft/FutureはCSS側で非表示になる(自分の背景を持つため) */}
             <div className="top-scenery" aria-hidden="true">
                 <span className="top-scenery__grad" />

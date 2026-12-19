@@ -16,7 +16,7 @@ const works = [
         num: "01.",
         title: "SLATE",
         side: "left",
-        img: "/imager/work01.png",
+        img: `${import.meta.env.BASE_URL}imager/work01.png`,
         href: "/works/01",
         desc: "問い合わせサイトです",
         items: [
@@ -33,7 +33,7 @@ const works = [
         num: "02.",
         title: "ポートフォリオ",
         side: "right",
-        img: "/imager/work02.png",
+        img: `${import.meta.env.BASE_URL}imager/work02.png`,
         href: "/works/02",
         desc: "今までの制作物や私自身について",
         items: [
@@ -50,7 +50,7 @@ const works = [
         num: "03.",
         title: "化粧品プロモーションバナー",
         side: "left",
-        img: "/imager/work03.png",
+        img: `${import.meta.env.BASE_URL}imager/work03.png`,
         href: "/works/03",
         desc: "新商品のリップの紹介バナー",
         items: [
@@ -67,12 +67,12 @@ const works = [
         num: "04.",
         title: "旅行プロモーションバナー",
         side: "right",
-        img: "/imager/work04.png",
+        img: `${import.meta.env.BASE_URL}imager/work04.png`,
         href: "/works/04",
         desc: "旅行サイト促進バナー",
         items: [
             { t: "Concept - コンセプト -", b: "海外旅行の魅力を伝える販促バナー" },
-            { t: "Target - ターゲット -", b: "海外旅行に関心のある人" },
+            { t: "Target - ターゲット -", b: "1海外旅行に関心のある人" },
             { t: "Problem - 課題 -", b: "限られたスペースで旅行の魅力を伝える" },
             { t: "Design - デザイン -", b: "風景写真、太陽の光と文字の組み合わせ、明るく開放的な配色" },
             { t: "Challenge - 苦労 -", b: "写真・文字・装飾のバランス調整" },
@@ -85,9 +85,9 @@ const works = [
 // 05のスライド画像。public/imager/ に置いたパスを渡す。nullの分は「作品画像（仮）」のまま出る
 // ※<img>はPDFを表示できないので、必ずPNG(JPG)で書き出したものを置く。public配下は /imager/ から参照
 const carouselImgs: (string | null)[] = [
-    "/imager/work05_1.png",
-    "/imager/work05_2.png",
-    "/imager/work05_3.png",
+    `${import.meta.env.BASE_URL}imager/work05_1.png`,
+    `${import.meta.env.BASE_URL}imager/work05_2.png`,
+    `${import.meta.env.BASE_URL}imager/work05_3.png`,
 ];
 
 // 05の概要。Resultは3行だが幅感は二段と同じなので間隔は二段扱い
@@ -207,6 +207,72 @@ function SlideCarousel() {
         const nextOffset = boxW / 2 - (nextLeft + widthAt(floor + 1, floor + 1) / 2);
         return floorOffset + (nextOffset - floorOffset) * (value - floor);
     };
+
+    // 【デモ】ドラッグ速度でスライドを傾ける(motion.dev Gallery: Tiltの再現)。
+    // 既存のドラッグ移動とは独立したリスナーで横速度を測り、トラックへ
+    // --tilt(角度)を渡す。速く動かすほど深く傾き、指を離すと0へ戻る
+    const tilt = useRef({ cur: 0, active: false, raf: 0 });
+    useEffect(() => {
+        const box = boxRef.current;
+        if (!box) return;
+        const s = tilt.current;
+        let lastX = 0;
+        let lastT = 0;
+        // 現在の傾きを画面へ反映(CSS変数経由で各スライドへ伝わる)
+        const apply = () => {
+            box.style.setProperty("--tilt", `${s.cur.toFixed(2)}deg`);
+        };
+        const step = () => {
+            // 指を離した後は0へ滑らかに戻す。ほぼ0になったらループ終了
+            if (!s.active) {
+                s.cur += (0 - s.cur) * 0.12;
+                apply();
+                if (Math.abs(s.cur) < 0.1) {
+                    s.cur = 0;
+                    apply();
+                    return;
+                }
+            }
+            s.raf = requestAnimationFrame(step);
+        };
+        const down = (e: PointerEvent) => {
+            s.active = true;
+            lastX = e.clientX;
+            lastT = performance.now();
+            // ドラッグ中はスライドのtransformトランジションを切る(CSS側)
+            box.classList.add("works-carousel--dragging");
+            cancelAnimationFrame(s.raf);
+            s.raf = requestAnimationFrame(step);
+        };
+        const move = (e: PointerEvent) => {
+            if (!s.active) return;
+            const now = performance.now();
+            const dt = now - lastT;
+            if (dt <= 0) return;
+            // 速度(px/フレーム換算)→角度。しっかり動かした時だけ傾く
+            const v = ((e.clientX - lastX) / dt) * 16.7;
+            const target = Math.max(-12, Math.min(12, v * 0.35));
+            s.cur += (target - s.cur) * 0.5;
+            apply();
+            lastX = e.clientX;
+            lastT = now;
+        };
+        const up = () => {
+            s.active = false;
+            box.classList.remove("works-carousel--dragging");
+        };
+        box.addEventListener("pointerdown", down);
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+        return () => {
+            box.removeEventListener("pointerdown", down);
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", up);
+            window.removeEventListener("pointercancel", up);
+            cancelAnimationFrame(s.raf);
+        };
+    }, []);
 
     // 表示はスクロール中=連続位置、通常=スナップ後のcenter。マウスの引き分はdragXを足す
     const shown = scrolling ? pos : center;
