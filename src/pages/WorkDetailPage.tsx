@@ -39,7 +39,8 @@ const details: Record<string, WorkDetail> = {
                 imgSp: `${import.meta.env.BASE_URL}imager/work01_sp.png`,
                 title: "",
                 links: [
-                    // URLはリポジトリに出さないため.envから読む(値はローカルとGitHub Secretsで管理)
+                    // URLはビルド時にGitHub Secrets経由で注入(ローカルは.env/.env.local)。
+                    // 空のFigmaはボタンごと非表示(描画側の空チェック済み)
                     { label: "ページを見る", url: String(import.meta.env.VITE_SLATE_SITE_URL ?? "") },
                     { label: "GitHub", url: String(import.meta.env.VITE_SLATE_GITHUB_URL ?? "") },
                     { label: "Figma", url: String(import.meta.env.VITE_SLATE_FIGMA_URL ?? "") },
@@ -74,7 +75,7 @@ const details: Record<string, WorkDetail> = {
                 img: `${import.meta.env.BASE_URL}imager/work02.png`,
                 title: "",
                 links: [
-                    // URLはリポジトリに出さないため.envから読む(値はローカルとGitHub Secretsで管理)
+                    // URLはビルド時にGitHub Secrets経由で注入(ローカルは.env/.env.local)
                     { label: "ページを見る", url: String(import.meta.env.VITE_PORTFOLIO_SITE_URL ?? "") },
                     { label: "GitHub", url: String(import.meta.env.VITE_PORTFOLIO_GITHUB_URL ?? "") },
                     { label: "Figma", url: String(import.meta.env.VITE_PORTFOLIO_FIGMA_URL ?? "") },

@@ -16,7 +16,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # ビルド時にGitHub Secretsから公開値(キー・作品URL)を注入する。
+      # .envはコミットしないので、公開版でフォームとボタンを動かすにはこのenvが必須
       - run: npm run build
+        env:
+          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+          VITE_SLATE_SITE_URL: ${{ secrets.VITE_SLATE_SITE_URL }}
+          VITE_SLATE_GITHUB_URL: ${{ secrets.VITE_SLATE_GITHUB_URL }}
+          VITE_SLATE_FIGMA_URL: ${{ secrets.VITE_SLATE_FIGMA_URL }}
+          VITE_PORTFOLIO_SITE_URL: ${{ secrets.VITE_PORTFOLIO_SITE_URL }}
+          VITE_PORTFOLIO_GITHUB_URL: ${{ secrets.VITE_PORTFOLIO_GITHUB_URL }}
+          VITE_PORTFOLIO_FIGMA_URL: ${{ secrets.VITE_PORTFOLIO_FIGMA_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

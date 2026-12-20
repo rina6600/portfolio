@@ -221,10 +221,12 @@ function applySpring() {
             inView(
                 el,
                 () => {
-                    animate(el, { x: [40, -20, 0], opacity: [0, 1, 1] } as never, {
+                    // 右から滑って定位置へ。ベジェのy>1(1.56)が自動で「行き過ぎて
+                    // バネで戻る」を作る。times等の特殊オプションは使わない
+                    // (公開ビルドでだけ出ない事例を避けるため、実績ある形に統一)
+                    animate(el, { x: [40, 0], opacity: [0, 1] } as never, {
                         duration: 0.9,
-                        times: [0, 0.55, 1],
-                        ease: "ease-out",
+                        ease: [0.34, 1.56, 0.64, 1],
                     } as never);
                 },
                 { amount: 0.1 },
@@ -302,11 +304,12 @@ function applyWavy() {
             inView(
                 el,
                 () => {
-                    animate(chars, { y: [14, -5, 0], opacity: [0, 1, 1] } as never, {
-                        duration: 0.75,
+                    // 下から持ち上がって一瞬跳ねてから定位置へ。跳ねはベジェの
+                    // y>1が担当(y[14,0]に対し once 超えて戻る)。waveとの二段構成
+                    animate(chars, { y: [14, 0], opacity: [0, 1] } as never, {
+                        duration: 0.7,
                         delay: stagger(0.03),
-                        times: [0, 0.6, 1],
-                        ease: ["ease-out", "easeInOut"],
+                        ease: [0.34, 1.56, 0.64, 1],
                     } as never).finished.then(() => {
                         // 出現後もずっと波打たせる。数値は結びの行の波と同じ
                         // (振幅3px・周期3秒・左から右へ0.15秒ずつずれる)
