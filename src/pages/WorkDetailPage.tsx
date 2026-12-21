@@ -175,7 +175,7 @@ const details: Record<string, WorkDetail> = {
             {
                 img: `${import.meta.env.BASE_URL}imager/work05_1.png`,
                 title: "丹波の黒枝豆とビールセット",
-                titleSp: <>丹波の黒枝豆と<br className="br-n" />ビールセット</>,
+                titleSp: <>丹波の黒枝豆とビールセット</>,
                 overview: [
                     { label: "制作物", text: "店舗メニュー・販促物" },
                     { label: "制作目的", text: <>主役は丹波の黒枝豆なので、<br className="br-n" />ビールと並べて「一緒に楽しみたくなる」見せ方を考えました。</> },

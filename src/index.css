@@ -318,7 +318,7 @@ body:has(.future) .top-scenery {
 /* 見出し。Figma指定: DM Serif Display Regular 96px #303A4A 字幅1% */
 /* 改行はspanのdisplay:blockで行う(brではないので1行ごとのズレが効く) */
 .home-hero__title {
-  margin: -8px 0 0;
+  margin: 20px 0;
   font-family: var(--font-en-serif);
   font-weight: 400;
   font-size: 96px;
@@ -2583,8 +2583,8 @@ body:has(.detail) .top-scenery {
   }
 
   .container {
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
@@ -2602,17 +2602,12 @@ body:has(.detail) .top-scenery {
   .skills,
   .works,
   .minecraft,
+  .future,
   .contact-page,
   .detail,
   .design {
     padding-top: 0;
     padding-bottom: 39px;
-    margin: 0;
-  }
-
-  .future {
-    padding-top: 20px;
-    padding-bottom: 0;
     margin: 0;
   }
 
@@ -2646,8 +2641,6 @@ body:has(.detail) .top-scenery {
   }
 
   .container {
-    padding-left: 24px;
-    padding-right: 24px;
     width: 100%;
     max-width: none;
   }
@@ -2865,11 +2858,11 @@ body:has(.detail) .top-scenery {
   }
 
   .home-hero__eyebrow {
-    margin-top: 0;
+    margin-top: 25px;
   }
 
   .home-hero__title {
-    margin-top: 47px;
+    margin-top: 20px;
     font-size: clamp(52px, 16.42vw, 64px);
     line-height: 1.25;
   }
@@ -2960,8 +2953,8 @@ body:has(.detail) .top-scenery {
        パディングは指定値(上60・右50・下40・左50) */
   .about__likes {
     order: 4;
-    margin: 24px 21px;
-    /* ユーザー確定値 */
+    width: 85%;
+    margin: 24px auto;
     padding: 16px 50px 32px;
     background: rgba(255, 255, 255, 0.52);
     border-radius: 24px;
@@ -2975,7 +2968,7 @@ body:has(.detail) .top-scenery {
   .about__likes-list {
     width: auto;
     max-width: 300px;
-    margin: 11px 0 0 11px;
+    margin: 11px 0 0;
     flex-direction: column;
     flex-wrap: nowrap;
     gap: 6px;
@@ -3001,8 +2994,6 @@ body:has(.detail) .top-scenery {
   /* 星欄: 文字枠 → 82pxの間 → 記号枠(幅82・中身は左揃え)の横並び。行間6(ユーザー確定値) */
   .about__likes-item {
     justify-content: space-between;
-    /* 幅が余れば文字枠と記号枠を両端へ離す */
-    column-gap: 72px;
     /* 基準72px。狭い画面ではここまで縮む */
     line-height: 6px;
   }
@@ -3085,7 +3076,7 @@ body:has(.detail) .top-scenery {
     align-items: center;
     gap: 24px;
     width: calc(100% - 48px);
-    margin: 0 auto 20px;
+    margin: 0 auto 30px;
     padding: 0;
     /* ユーザー確定値 */
   }
@@ -3698,8 +3689,7 @@ body:has(.detail) .top-scenery {
   /* ===== Minecraft/Future ===== */
   .future__grid {
     display: block;
-    padding: 10% 0;
-    /* 上下マージン10% */
+    padding: 20% 0 0;
   }
 
   .future__title {
@@ -3860,8 +3850,7 @@ body:has(.detail) .top-scenery {
   .detail__main,
   .detail__photos {
     display: block;
-    margin-top: 12px;
-    /* ユーザー確定値(2026-12-21) */
+    margin-top: 25px;
   }
 
   .detail__photo,
@@ -3901,6 +3890,12 @@ body:has(.detail) .top-scenery {
   .detail__back {
     margin-right: 0;
     font-size: 14px;
+    flex-shrink: 0;
+    /* flexに潰されない */
+    white-space: nowrap;
+    /* 「戻る」を折らせない */
+    margin-left: auto;
+    /* 折り返しても右端に寄せる */
   }
 
   .detail__back-icon {
