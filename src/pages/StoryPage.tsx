@@ -1,9 +1,10 @@
 // My Storyセクション。フィルムのようなネイビー帯の上に経歴カードが並ぶ
 // カードの文字内容はFigmaカンプから起こした(要確認)
 const stories = [
-    { tag: "小学", title: "Minecraft", text: "建築や街づくりに夢中になっていた頃" },
-    { tag: "高校", title: "Webデザイン", text: "Web制作を中心に、デザインからプログラミングまで幅広く学ぶ。" },
-    { tag: "イベント", title: "Tech Jam", text: "初めてリーダーに挑戦したチーム制作。" },
+    // br-s: スマホ幅でのみ効く改行。PCでは1行に戻る
+    { tag: "小学", title: "Minecraft", text: <>建築や街づくりに<br className="br-s" />夢中になっていた頃</> },
+    { tag: "高校", title: "Webデザイン", text: <>Web制作を中心に、<br className="br-s" />デザインからプログラミングまで<br className="br-s" />幅広く学ぶ。</> },
+    { tag: "イベント", title: "Tech Jam", text: <>初めてリーダーに挑戦した<br className="br-s" />チーム制作。</> },
 ];
 
 function StoryPage() {
@@ -26,10 +27,10 @@ function StoryPage() {
                                 <p className="story-card__text">{s.text}</p>
                             </article>
                         ))}
-                        <article className="story-card story-card--current">
-                            <span className="story-card__now">現在</span>
-                        </article>
                     </div>
+                    <article className="story-card story-card--current">
+                        <span className="story-card__now">現在</span>
+                    </article>
                 </div>
             </div>
         </section>

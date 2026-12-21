@@ -29,7 +29,7 @@ function MinecraftFuturePage() {
                     <div className="future__grid">
                         <div className="future__head">
                             <h2 className="future__title" data-slide-spring>Future</h2>
-                            <p className="future__kanji" data-slide-spring>未来</p>
+                            <p className="future__kanji" data-slide-spring data-spring-dir="left">未来</p>
                         </div>
                         <div className="future__main">
                             <p className="future__sub">I want to...</p>
@@ -38,7 +38,11 @@ function MinecraftFuturePage() {
                             <p className="future__step">使いやすいこと。</p>
                             <p className="future__step">心地よいこと。</p>
                             {/* 結びの1行。Future組枠から54px空けて1行で見せる */}
-                            <p className="future__last" data-split-resize>その全部を、もっと自然に形にできる人になりたい。</p>
+                            <p className="future__last" data-split-resize>
+                                その全部を、
+                                <br className="future__last-br" />
+                                もっと自然に形にできる人になりたい。
+                            </p>
                         </div>
                     </div>
                 </div>

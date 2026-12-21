@@ -75,11 +75,11 @@
       #b1c4d1 63%,
       #f7d8da 100%);
 
-  /* contactページの背景。Figma指定: F5F5F7 0% → EEF2F5 40% → F7D7D9 100% (top→下) */
+  /* contactページの背景。Figma指定色のまま白の範囲を縮めてピンクを画面半分以上へ広げる(2026-12-21) */
   --grad-contact: linear-gradient(to bottom,
       #f5f5f7 0%,
-      #eef2f5 40%,
-      #f7d7d9 100%);
+      #eef2f5 15%,
+      #f7d7d9 52%);
 
 }
 
@@ -97,6 +97,41 @@ img {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+/* 05のスライド画像を包むリンク。タップで詳細(/works/05)へ。表示は通常のblockのまま */
+.works-wide__slide-link {
+  display: block;
+}
+
+/* ===== 幅が足りない時だけ効く改行(.br-n)。全ページ共通(2026-12-21) ===== */
+/* 使い方: 改行候補の位置に <br className="br-n" /> を置き、その文字ブロックに .u-narrow を付ける。
+   幅が十分にある時はbrは無視されて元の表示。文字ブロックの幅が439px以下まで狭くなると
+   その位置で改行する(デバイス幅ではなくブロック幅で切るのでiPadや小さめPCでも自然に効く) */
+.u-narrow {
+  container-type: inline-size;
+}
+
+.br-n {
+  display: none;
+}
+
+@container (max-width: 439px) {
+  .br-n {
+    display: inline;
+  }
+}
+
+/* スマホ幅(767px以下)でのみ効く改行(.br-s)。Storyカードの本文など
+   PCでは1行で見せたい文に、改行位置に <br className="br-s" /> を置く */
+.br-s {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .br-s {
+    display: inline;
+  }
 }
 
 /* 丸図形が画面の外へはみ出しても横スクロールを出さない。縦スクロールは通常どおり */
@@ -1031,39 +1066,49 @@ body:has(.future) .top-scenery {
 }
 
 /* カードの並び。2列×3行。列幅はカード幅413pxに固定し中央寄せ */
+/* カードの並び。ユーザー指定の読み順(左列を上から下、その後右列)のため
+   縦方向に詰めるcolumnフロー。列幅はカード幅413pxに固定し中央寄せ */
 .skills__cards {
   display: grid;
   grid-template-columns: repeat(2, 413px);
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
   gap: 35px 10em;
   justify-content: center;
   margin-top: 43px;
 }
 
+/* WHAT I USEのスマホ用フィルムスライド。PC/iPadでは非表示(767px以下で出す) */
+.skills-film {
+  display: none;
+}
+
 /* チケット風カード。Figma指定: W413 H279。左揃え */
+/* padding 33/40/0/36はユーザー確定値(2026-12-21・以後変更禁止) */
 .skills-card {
   position: relative;
   width: 413px;
   height: 279px;
-  padding: 36px 60px 0 35px;
+  padding: 33px 40px 0 36px;
 }
 
-/* 左の縦破線。Figma指定: 破線の太さ4 */
+/* 左の縦破線。太さ4・カード端から13開ける */
 .skills-card::before {
   content: "";
   position: absolute;
   top: 10px;
   bottom: 10px;
-  left: 8px;
+  left: 13px;
   border-left: 4px dashed var(--dash);
 }
 
-/* 右の縦破線 */
+/* 右の縦破線。太さ4・カード端から13開ける */
 .skills-card::after {
   content: "";
   position: absolute;
   top: 10px;
   bottom: 10px;
-  right: 8px;
+  right: 13px;
   border-right: 4px dashed var(--dash);
 }
 
@@ -1076,22 +1121,21 @@ body:has(.future) .top-scenery {
   line-height: 1.2;
 }
 
-/* カードサブタイ。DM Sans 16px(サイズは仮置き) */
+/* カードサブタイ。DM Sans 20px */
 .skills-card__sub {
   margin: 10px 0 0;
   font-family: var(--font-en-sans);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.4;
 }
 
-/* カード本文。改行は \n を pre-line で再現。サイズは仮置き14px */
+/* カード本文。改行は \n を pre-line で再現。18px(ユーザー確定値・以後変更禁止) */
 .skills-card__body {
-  margin: 24px 0 0;
+  margin: 17px 0 0;
   font-family: var(--font-jp-body);
   font-weight: 500;
-  font-size: 14px;
-  line-height: 1.9;
+  font-size: 18px;
   white-space: pre-line;
 }
 
@@ -1265,6 +1309,14 @@ body:has(.future) .top-scenery {
   flex-direction: column;
   gap: 120px;
   margin-top: 96px;
+}
+
+/* WorksLoopのラッパー(WorksPage.tsx)。PC/iPadでは従来どおりの縦積み。
+   行間120は旧.works__rowsのgapと同じ値(ラッパー追加で行が子でなくなったため代替) */
+.works__loop-track {
+  display: flex;
+  flex-direction: column;
+  gap: 120px;
 }
 
 .works__row {
@@ -1979,10 +2031,10 @@ a.works-slide {
   color: #849bb4;
 }
 
-/* 例(プレースホルダ)の文字と必須バッジを横中央で揃える。入力欄の文字位置は左17px */
+/* 例(プレースホルダ)の文字と必須バッジを横中央で揃える。入力欄の文字位置は左10px */
 .contact__input,
 .contact__textarea {
-  padding-left: 17px;
+  padding-left: 10px;
 }
 
 .contact__required {
@@ -2057,7 +2109,7 @@ a.works-slide {
       #849bb4 75%,
       #c2b4d3 100%);
 
-  --grad-detail-03: linear-gradient(to bottom,
+  --grad-detail-03: linear-gradient(to bottom right,
       #f19fd0 0%,
       #e2ebfa 100%);
 
@@ -2432,4 +2484,1889 @@ body:has(.detail) .top-scenery {
    幅・高さのトランジションは残す(中央入替のふわっと感は維持) */
 .works-carousel--dragging .works-slide {
   transition: width 0.35s ease, height 0.35s ease;
+}
+
+/* ===== レスポンシブ(2026-12-20本実装)。PC=基本 / iPad(〜1200px)=同じ配置を縮小 /
+   スマホ(〜767px)=Figmaカンプ19枚準拠の縦積み+横スライド。
+   アニメはPCのもの+指定の2カルーセル(free scroll / coverflow)のみ ===== */
+
+/* ハンバーガー(Menu/Close)。PC・iPadでは見えない。
+   通常時(Menu)=文字だけ・帯なし。開いた時(Close)=文字の後にカプセル帯が
+   出て文字が一回り小さくなる(カンプの2枚の状態差) */
+/* Menu/Closeボタン。Figmaプロトタイプ準拠: 44x67px・角丸5px・文字16px。
+   文字の下(top25px)に高さ8pxの細い帯(#b1c4d1b3)が常に敷かれる。
+   フォント/太さはPCと同じで変わるのはサイズだけ */
+.header__burger {
+  display: none;
+  width: 67px;
+  height: 44px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-family: var(--font-en-sans);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--color-nav);
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.header__burger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 25px;
+  height: 8px;
+  border-radius: 5px;
+  background: #b1c4d1b3;
+  z-index: -1;
+}
+
+.header__burger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* 開いた後(Close): 単色メニューの上なので文字は白系。
+   メニュー(z-index:998)より手前に出して必ず押せるようにする */
+.header--open .header__burger {
+  color: #eef2f5;
+  z-index: 999;
+}
+
+/* 全画面メニュー(スマホで開いた時だけ)。PCでは非表示 */
+/* ===== 全ビュー幅で共通(2026-12-21): 背景丸の画面外はみ出しは画面端で切る ===== */
+/* 横だけclip(縦はvisibleのまま=nav裏への背景引き上げは切らない)。
+   section自体が画面幅なので、ここで右端/左端が切断線になる */
+.works,
+.skills,
+.design,
+.about,
+.story,
+.minecraft,
+.future,
+.contact-page {
+  overflow-x: clip;
+}
+
+.header__menu {
+  display: none;
+}
+
+/* --- iPad以下で共通: nav領域まで背景を引き上げる(PCのinset:-120方式のレスポンシブ版)。
+   セクションの上端がヘッダー(72〜78px)の下から始まるため、背景面だけ上へ120px伸ばす。
+   ヘッダーはz-index:1で上に乗るので背景はnavの裏側に回る --- */
+@media (max-width: 1200px) {
+
+  .about::before,
+  .story::before,
+  .skills::before,
+  .works::before,
+  .minecraft::before,
+  .future::before,
+  .contact-page::before,
+  .design::before {
+    top: -120px;
+  }
+}
+
+/* --- iPad以下。配置はPCのまま、余白だけ詰める --- */
+@media (max-width: 1200px) {
+  .header {
+    padding-top: 48px;
+  }
+
+  .header__nav {
+    padding-right: 32px;
+  }
+
+  .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* --- スマホ(〜767px)。Figmaカンプ準拠 --- */
+@media (max-width: 767px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  /* ===== PC設定の漏れ防止リセット。PCで決めたpadding/margin/gapを
+     スマホに持ち込まない。この後のスマホ個別指定が優先される ===== */
+  .home-page,
+  .about,
+  .story,
+  .skills,
+  .works,
+  .minecraft,
+  .contact-page,
+  .detail,
+  .design {
+    padding-top: 0;
+    padding-bottom: 39px;
+    margin: 0;
+  }
+
+  .future {
+    padding-top: 20px;
+    padding-bottom: 0;
+    margin: 0;
+  }
+
+  .home-hero,
+  .about .container,
+  .story .container,
+  .skills .container,
+  .works .container,
+  .minecraft .container,
+  .future .container,
+  .contact-page .container,
+  .detail .container,
+  .design .container,
+  .works__intro,
+  .works__rows,
+  .works-wide,
+  .skills__cards,
+  .skills__can-do,
+  .about__body,
+  .about__likes,
+  .contact__grid,
+  .contact__intro,
+  .contact__card,
+  .story__stage,
+  .future__grid,
+  .future__main {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .container {
+    padding-left: 24px;
+    padding-right: 24px;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* ===== ヘッダー ===== */
+  .header {
+    padding-top: 16px;
+  }
+
+  .header__nav {
+    padding-right: 0;
+    height: 44px;
+    justify-content: flex-end;
+  }
+
+  .header__list {
+    display: none;
+  }
+
+  /* Menuボタン。上28px・右24pxに空ける(ヘッダー自体をその位置へ) */
+  .header__burger {
+    display: block;
+  }
+
+  .header {
+    padding-top: 28px;
+  }
+
+  .header__nav {
+    height: 44px;
+    padding-right: 24px;
+  }
+
+  /* 開いた時:画面全体をくすみブルーで覆い、縦並びメニューを出す */
+  /* 全画面メニュー。単色#72819cで完全不透明・画面の100%固定で
+   縦にも横にもスクロールさせない(touch-action:none+overflow:hidden) */
+  .header__menu {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    background: #72819c;
+    overflow: hidden;
+    touch-action: none;
+    padding: 47px 16px 47px min(40px, 10.3vw);
+    /* 上47/下47は指定値 */
+  }
+
+  .header__menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    /* 縦幅は画面依存。navから47px・画面下から47px空けた間に6項目が
+       均等に収まる(space-evenlyで自動配分) */
+    min-height: calc(100dvh - 94px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: flex-start;
+  }
+
+  /* 項目。通常32px・左に28pxの丸。ホバーすると24px+丸が文字の後ろまで広がる */
+  .header__menu-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-left: 50px;
+    min-height: 44px;
+    border-radius: 20px;
+    font-family: var(--font-en-sans);
+    font-size: 32px;
+    color: #eef2f5;
+    text-decoration: none;
+    transition: font-size 0.3s ease-in-out, padding 0.3s ease-in-out;
+  }
+
+  .header__menu-item:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* 丸いマーカー。ホバーで高さ100%-6px・幅100%へ広がって文字の後ろへ */
+  .header__menu-dot {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 20px;
+    background: #bbd7ff4d;
+    transition: width 0.3s ease-in-out, height 0.3s ease-in-out;
+  }
+
+  .header__menu-item:hover .header__menu-dot,
+  .header__menu-item:focus-visible .header__menu-dot {
+    width: 100%;
+    height: calc(100% - 6px);
+  }
+
+  .header__menu-item:hover,
+  .header__menu-item:focus-visible {
+    padding-left: min(44px, 10vw);
+    padding-right: min(44px, 10vw);
+    font-size: 24px;
+  }
+
+  /* タップ時(:active)もホバーと同じ広がり。遷移はHeader.tsxが0.2s遅らせる */
+  .header__menu-item:active .header__menu-dot {
+    width: 100%;
+    height: calc(100% - 6px);
+  }
+
+  .header__menu-item:active {
+    padding-left: min(44px, 10vw);
+    padding-right: min(44px, 10vw);
+    font-size: 24px;
+  }
+
+  .header__menu-item {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 開いた時のCloseボタン。上28px・右24pxに空ける */
+  .header--open .header__burger {
+    position: fixed;
+    top: 28px;
+    right: 24px;
+  }
+
+  /* 開いた時はヘッダーごと最前面に上げ、単色の全面メニューで
+     背後のページを完全に隠す(z-index 1の親の下に隠れるのを防ぐ) */
+  .header--open {
+    z-index: 1000;
+  }
+
+  /* ===== トップ(hero)。PCのグラデと丸をそのまま全面に敷く。
+       3Dはスマホでは消す。丸はnavで切られないよう最背面に置く ===== */
+  /* navの上も含めて画面全体を同じグラデに。homeページ中は縦スクロールも
+     禁止(1画面固定・スライド不可) */
+  body:has(.home-page) {
+    background: var(--grad-home);
+    overflow: hidden;
+  }
+
+  /* PC用の重ね塗り帯(top-scenery)はモバイルでは不要。丸の二重描きや
+     nav下の濃い帯の原因になるので丸ごと隠す */
+  .top-scenery {
+    display: none !important;
+  }
+
+  .home-page {
+    background: none;
+    /* ヘッダー(上28px+44px)を引いた残りが画面ちょうど。はみ出しは切る */
+    height: calc(100dvh - 72px);
+    overflow: hidden;
+  }
+
+  .home-hero {
+    min-height: 100%;
+    padding-bottom: 4dvh;
+  }
+
+  /* テキストは左揃え(中央揃えはやめる)。段組みの行ずれは指定値を維持 */
+  .home-hero .container {
+    text-align: left;
+  }
+
+  .hero-3d {
+    display: none;
+  }
+
+  /* 丸はPCの値(サイズ/位置/色)をそのまま使う。z-indexを下げて
+     テキストやnavの後ろへ回す(navの上に掛かって切れて見えないようにしない) */
+  .home-hero__circle {
+    z-index: 0;
+  }
+
+  .home-hero__circle--big {
+    width: 190px;
+    height: 190px;
+    top: 10%;
+    left: -5%;
+    background: rgba(247, 215, 217, 0.7);
+  }
+
+  .home-hero__circle--mid {
+    width: 100px;
+    height: 100px;
+    top: 5%;
+    background: rgba(194, 180, 211, 0.3);
+  }
+
+  .home-hero__circle--small {
+    width: 340px;
+    height: 340px;
+    bottom: 2%;
+    right: 10%;
+    background: rgba(214, 154, 166, 0.3);
+  }
+
+  .home-hero .container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .home-hero__eyebrow {
+    font-size: 24px;
+  }
+
+  /* 上39px=画面上端から肩書きまでの距離(ヘッダー28+44=72px分を引く) */
+  .home-hero .container {
+    padding-top: 0;
+  }
+
+  .home-hero__eyebrow {
+    margin-top: 0;
+  }
+
+  .home-hero__title {
+    margin-top: 47px;
+    font-size: clamp(52px, 16.42vw, 64px);
+    line-height: 1.25;
+  }
+
+  .home-hero__line {
+    display: block;
+    margin-left: 4px;
+  }
+
+  .home-hero__line--is {
+    margin-left: min(136px, 35vw);
+    margin-top: 5px;
+  }
+
+  .home-hero__line--how {
+    margin-left: min(172px, 44vw);
+    margin-top: 8px;
+  }
+
+  .home-hero__line--people {
+    margin-left: 4px;
+  }
+
+  .home-hero__line--feel {
+    margin-left: min(158px, 40.5vw);
+    margin-top: 11px;
+  }
+
+  /* リード文は2行。改行はHomePage側のbr(「、」の後)が担当。
+     幅指定での折り返しは画面幅により文字数が変わるので使わない */
+  .home-hero__lead {
+    margin-top: 48px;
+    margin-left: 7px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #4e545c;
+  }
+
+  /* ===== About。ユーザー指定値(2026-12-20)。題38px/36px・サブは題に揃え14px・
+       本文32px/11px行間20px・LikesはPCの白カード流用+指定パディング ===== */
+  .about-circle {
+    display: none;
+  }
+
+  .about {
+    /* PCのpadding(上64/下200)を上書き。スマホは上39px・下39px */
+    padding-top: 39px;
+    padding-bottom: 39px;
+  }
+
+  .about .container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .about__left {
+    display: contents;
+  }
+
+  .about__title {
+    margin-left: 38px;
+    /* ユーザー確定値(2026-12-21) */
+    font-size: clamp(34px, 10vw, 44px);
+  }
+
+  .about__subtitle {
+    order: 2;
+    margin-top: -4px;
+    margin-left: 38px;
+    font-size: 14px;
+    line-height: 34px;
+  }
+
+  .about__body {
+    order: 3;
+    margin: 28px 16px 0 32px;
+    display: grid;
+    gap: 20px;
+    font-size: 11px;
+    line-height: 20px;
+  }
+
+  /* Likesカード。背景白はPC設定(rgba(255,255,255,0.52)・角丸24px)のまま。
+       パディングは指定値(上60・右50・下40・左50) */
+  .about__likes {
+    order: 4;
+    margin: 24px 21px;
+    /* ユーザー確定値 */
+    padding: 16px 50px 32px;
+    background: rgba(255, 255, 255, 0.52);
+    border-radius: 24px;
+  }
+
+  .about__likes-title {
+    margin-left: -17px;
+    font-size: 24px;
+  }
+
+  .about__likes-list {
+    width: auto;
+    max-width: 300px;
+    margin: 11px 0 0 11px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .about__likes-item {
+    font-size: 14px;
+    line-height: normal;
+  }
+
+  .about__likes-item--minecraft {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* 星。14x13pxで並べる。右欄(星)の幅は82px */
+  .about__likes-stars {
+    font-size: 14px;
+    line-height: 13px;
+    letter-spacing: 2px;
+  }
+
+  /* 星欄: 文字枠 → 82pxの間 → 記号枠(幅82・中身は左揃え)の横並び。行間6(ユーザー確定値) */
+  .about__likes-item {
+    justify-content: space-between;
+    /* 幅が余れば文字枠と記号枠を両端へ離す */
+    column-gap: 72px;
+    /* 基準72px。狭い画面ではここまで縮む */
+    line-height: 6px;
+  }
+
+  /* 間は72px基準で画面幅により伸び縮み(ユーザー確定値) */
+  .about__likes-item span:last-child {
+    width: 82px;
+    flex: 0 0 82px;
+    text-align: left;
+  }
+
+  /* ∞だけ記号枠の中央に来る(星の左揃えより後ろに置いて上書き) */
+  .about__likes-item span.about__likes-infinity {
+    text-align: center;
+  }
+
+  .about__likes-infinity {
+    font-size: 16px;
+  }
+
+  /* ===== My Story。ユーザー指定値(2026-12-20)。PCの縦バージョン。
+       縦の藍色帯の両端に太さ9の羅列線(車線)を左右17px空けて内側に敷き、
+       さらに24px空けて白カードを縦積み。一番下にピンクの「現在」 ===== */
+  .story {
+    padding-top: 38px;
+    padding-bottom: 40px;
+    text-align: center;
+  }
+
+  .story__title {
+    font-size: 36px;
+  }
+
+  .story__subtitle {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 34px;
+  }
+
+  /* 藍色背景(帯)。サブタイトルの両端8px+12px=幅を空けて配置 */
+  .story__stage {
+    margin: 24px auto 0;
+    width: min(275px, calc(100% - 40px));
+  }
+
+  .story__base {
+    width: 100%;
+    height: auto;
+    margin-right: 0;
+    padding: 24px 0 0;
+  }
+
+  /* 車線(羅列線)。PCの破線をそのまま流用。帯の内側左右17pxに置く */
+  .story__base::before,
+  .story__base::after {
+    left: 17px;
+    right: 17px;
+    top: 24px;
+    bottom: 24px;
+    height: auto;
+    width: 9px;
+    /* 線の太さ。空要素はwidth:autoだと幅0になる */
+    background: linear-gradient(180deg, #b1c4d1, #d8dde3, #b1c4d1);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 40px, transparent 40px 64px);
+    mask: repeating-linear-gradient(180deg, #000 0 40px, transparent 40px 64px);
+  }
+
+  .story__base::before {
+    right: auto;
+  }
+
+  .story__base::after {
+    left: auto;
+  }
+
+  /* 白カードの縦積み。帯の中でさらに左右24px空ける。カード縦幅71px */
+  .story__cards {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: calc(100% - 48px);
+    margin: 0 auto 20px;
+    padding: 0;
+    /* ユーザー確定値 */
+  }
+
+  .story-card {
+    width: 194px;
+    height: 127px;
+    padding: 21px 8px 20px;
+    border-radius: 8px;
+  }
+
+  /* ユーザー確定値(2026-12-21) */
+  .story-card__tab {
+    min-width: 0;
+    top: -12px;
+    padding: 1px 8px;
+    border-radius: 6px 6px 0 0;
+    font-size: 16px;
+  }
+
+  .story-card__title {
+    margin-top: 8px;
+    font-size: 20px;
+  }
+
+  .story-card__text {
+    margin-top: 6px;
+    /* ユーザー確定値(2026-12-21) */
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+
+  /* 現在カード。帯の下に帯幅と同じくらいのピンクの四角を2種ずらして置く */
+  /* 現在カード。帯の下端に手前28pxかけて重なり、下へ33pxはみ出す
+     (高さ61=28+33)・左右61px。relative+z-indexで帯の上に塗る(資料どおり) */
+  .story-card--current {
+    position: relative;
+    z-index: 2;
+    width: 194px;
+    height: 61px;
+    margin: 0 auto 0;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+  }
+
+  .story-card__now {
+    font-size: 24px;
+    writing-mode: horizontal-tb;
+    /* スマホは縦書きオフ。PCはvertical-rlのまま */
+  }
+
+  /* ===== Design(2026-12-21ユーザー指定)。丸ボタンは参考コードの配置のまま ===== */
+  .design {
+    position: relative;
+    min-height: 844px;
+  }
+
+  .design .container {
+    /* タイトルを見せる。containerを位置付け要素にして背景の丸より手前に出す
+       (staticのままだと絶対配置の丸が文字の上に塗られて見えなくなる) */
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 見出し。ユーザー確定値(2026-12-21): 題36・副14(上0) */
+  .design__title {
+    font-size: 36px;
+  }
+
+  .design__subtitle {
+    font-size: 14px;
+    margin-top: 0;
+  }
+
+  /* 丸は絶対配置。サイズclamp(117px,38.46vw,150px)・座標は参考コードどおり */
+  .design__buttons {
+    display: block;
+    margin-top: 0;
+    /* PCのmargin-top:96が効かないように */
+  }
+
+  /* PCのジグザグ用margin(nth-childのmargin-top:15%など)を詳細度0-2-0で打ち消す。
+     絶対配置なのでmarginは全て0でよい */
+  .design__buttons .design__circle {
+    margin: 0;
+  }
+
+  .design__circle {
+    position: absolute;
+    margin: 0;
+    width: clamp(117px, 38.46vw, 150px);
+    height: clamp(117px, 38.46vw, 150px);
+  }
+
+  .design__circle:nth-child(1) {
+    left: 10.25%;
+    top: 120px;
+  }
+
+  /* Information */
+  .design__circle:nth-child(2) {
+    left: 10%;
+    top: 360px;
+  }
+
+  /* Color */
+  .design__circle:nth-child(3) {
+    right: 9.75%;
+    left: auto;
+    top: 248px;
+  }
+
+  /* Story */
+  .design__circle:nth-child(4) {
+    left: 10%;
+    top: 600px;
+  }
+
+  /* User */
+  .design__circle:nth-child(5) {
+    right: 10%;
+    left: auto;
+    top: 480px;
+  }
+
+  /* Detail */
+  /* 丸の中の文字も20px */
+  .design__circle-en,
+  .design__circle-ja {
+    font-size: 20px;
+  }
+
+  /* 開いたカードはPCのものをそのまま使い文字だけ替える: 英題20・日題20・本文14 */
+  .design__card-en,
+  .design__card-ja {
+    font-size: 20px;
+  }
+
+  .design__card-body {
+    font-size: 14px;
+    /* 本文の下は22のみ(PCのmargin:24px 0 0の下0+カードpadding下がないぶん、
+       見えていた余白を切る。下margin 0 → 22は本文からカード下端までの量) */
+    margin-bottom: 22px;
+  }
+
+  /* ===== Skills(ユーザー確定値)。SKILLS/ー スキル ーは20px・
+     WHAT I USE/WHAT I CAN DOは24px(do-headingの上margin 9%) ===== */
+  .skills__title,
+  .skills__subtitle {
+    font-size: 20px;
+  }
+
+  .skills__do-heading,
+  .skills__use-heading {
+    font-size: 24px;
+  }
+
+  .skills__do-heading {
+    margin-top: 9%;
+  }
+
+  .skills__use-heading {
+    margin: 5% 11% 0;
+    /* ユーザー確定値(前回の変更分を同期) */
+  }
+
+  /* PCの2列グリッドはスマホでは隠してフィルムスライドに出す */
+  .skills__cards {
+    display: none;
+  }
+
+  /* WHAT I USEフィルムスライド(motion.dev react-gallery-film流)。
+     真ん中1枚+左右に1枚ずつ。カードは統一272x154・左右は斜めに奥へ入る。
+     ドラッグ/スワイプで1枚ずつ切り替わるループ(初めは真ん中01・右02・左06) */
+  .skills-film {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    margin: 24px -24px 0;
+    padding: 26px 0 30px;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .skills-film-track {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    will-change: transform;
+  }
+
+  /* ループの入替えの瞬間だけ付くクラス。カードの回転transitionも切って
+     「びくっ」となるのを防ぐ(SkillsPage.tsxのonEndが付けて外す) */
+  .skills-film--snap .film-card {
+    transition: none !important;
+  }
+
+  .film-card {
+    position: relative;
+    flex: 0 0 272px;
+    width: 272px;
+    height: 154px;
+    /* 左=縦棒(端13+太さ4)から文字まで14空けて31。上=タイトルtop15 */
+    padding: 15px 20px 0 31px;
+    box-shadow: 4px 5px 4px #b6bfce;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 両端の縦棒。太さ4の破線・カード端から13開ける(--dashはカードごとに渡す) */
+  .film-card::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 13px;
+    border-left: 4px dashed var(--dash, #6d7f99);
+  }
+
+  .film-card::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    right: 13px;
+    border-right: 4px dashed var(--dash, #6d7f99);
+  }
+
+  .film-card--left {
+    /* 内側(中央寄り)の縁が奥へ・外側が手前へ(フィルムが中へ入れ込んでいく) */
+    transform: perspective(900px) rotateY(28deg) scale(0.84);
+  }
+
+  .film-card--right {
+    transform: perspective(900px) rotateY(-28deg) scale(0.84);
+  }
+
+  .film-card--center {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+    z-index: 2;
+  }
+
+  /* カード内はタイトル20/サブタイトル11/本文12 */
+  .film-card__title {
+    margin: 0;
+    font-family: var(--font-en-serif);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .film-card__sub {
+    margin: 0;
+    font-family: var(--font-en-sans);
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .film-card__body {
+    margin: 12px 0 0;
+    font-family: var(--font-jp-body);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+
+  /* WHAT I CAN DO。スマホは1列。見出し24・題名20・本文12 */
+  .skills__can-do {
+    grid-template-columns: 1fr;
+    gap: 28px 0;
+    margin-top: 28px;
+  }
+
+  .skills-can-do__title {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .skills-can-do__body {
+    font-size: 12px;
+  }
+
+  .skills-can-do__item {
+    margin-bottom: 0;
+  }
+
+  /* ===== Works。ユーザー指定値(2026-12-21)。01〜04は一方通行ループ
+       スライド(motion.dev Gallery List流・自動送り無し/自分で動かす)。
+       05は右端ぴったり・左24pxの白カード ===== */
+  .works {
+    padding-top: 24px;
+    /* Menuのtopから24 */
+  }
+
+  .works .container {
+    padding-left: 44px;
+    /* 初めの文字塊は全て左揃えで44空ける */
+    text-align: left;
+  }
+
+  .works__title {
+    font-size: 36px;
+  }
+
+  .works__subtitle {
+    font-size: 14px;
+    margin: 0 0 22px;
+  }
+
+  /* ユーザー確定値(2026-12-21) */
+  .works__intro {
+    text-align: left;
+  }
+
+  .works__intro-title {
+    font-size: 24px;
+  }
+
+  .works__intro-body {
+    font-size: 12px;
+    line-height: 29px;
+    /* 本文の行間は29 */
+  }
+
+  /* 01〜04のループトラック。rowsはoverflow隠しで進みはtransform。
+     駆動はWorksPage.tsx側のWorksLoop(クローンを繋いで一方通行にする) */
+  .works__rows {
+    display: block;
+  }
+
+  .works__loop {
+    display: block;
+    overflow: hidden;
+    /* 数字が白背景の上へ飛び出す分をpaddingで残す(overflow:hiddenの切断線を
+       上へ12px逃がす。飛び出しがここで消えるのを防ぐ)。marginは12+12=24で従来間隔 */
+    margin-top: 12px;
+    padding-top: 12px;
+    touch-action: pan-y;
+    /* 横ドラッグはスライド操作に回す。縦スクロールは通常どおり */
+  }
+
+  .works__loop-track {
+    display: flex;
+    flex-direction: row;
+    /* PC用の縦積み(column)をスマホでは横並びに戻す */
+    gap: 16px;
+    will-change: transform;
+  }
+
+  /* 行=カード実幅。画面中央へ合わせる計算と「次のカードの端見え」は
+     WorksPage.tsxのtargetForが担当する */
+  .works__row {
+    flex: 0 0 auto;
+  }
+
+  /* スマホでは画像カード側だけを見せる。PCの概要列(.works__text)は隠す */
+  .works__text {
+    display: none;
+  }
+
+  /* 01〜04共通カード。白背景・角40。白背景の範囲=数字・題名の下から画像の
+     左右と下のmarginまで。PCの余白(padding)は0に戻す。
+     flow-rootは最後の画像の下marginを白背景の中に含める(marginの相殺防止) */
+  .works-card {
+    border-radius: 40px;
+    overflow: visible;
+    padding: 0;
+    display: flow-root;
+  }
+
+  /* 01. 白背景より上へ12px飛び出る・左端は白背景と揃える。
+     PCのposition:absolute(top:-60)を解除して通常フローに戻す */
+  .works-card__num {
+    position: static;
+    font-size: 36px;
+    margin: -12px 0 0;
+  }
+
+  /* SLATE。16px・右28上0(ユーザー確定値)。題名はfit-contentで右寄せ→
+     下棒の基準が文字の実幅になる */
+  .works-card__title {
+    display: block;
+    position: relative;
+    width: fit-content;
+    margin: 0 28px 0 auto;
+    padding-right: 0;
+    text-align: right;
+    font-size: 16px;
+  }
+
+  /* 題名の真下(幅0)・太さ3。右端は文字の右端に揃え・左は文字の初めから左へ13飛び出し */
+  /* 横棒は題名の擬似要素(::after)で描く。span(workers-card__bar)はabsoluteの
+     基準がカードになって画像の下へ落ちるため、PCのDOMを壊さず非表示で代役させる */
+  .works-card__bar {
+    display: none;
+  }
+
+  .works-card__title::after {
+    content: "";
+    position: absolute;
+    left: -13px;
+    /* 左は文字の初めから13飛び出す */
+    right: 0;
+    /* 右端は文字の右端に揃える */
+    bottom: -3px;
+    /* 題名のすぐ下(幅0) */
+    height: 3px;
+    background: #849bb4;
+  }
+
+  /* 簡潔説明。白背景カード右端から4px内側を右基準に置く(上4)。
+     下棒は文字のすぐ下4空けて太さ3・右へ13飛び出す */
+  .works__desc {
+    display: block;
+    position: relative;
+    width: fit-content;
+    margin: 4px 4px 3px auto;
+    font-size: 14px;
+  }
+
+  /* ユーザー確定値(2026-12-21) */
+  /* 下棒は説明文の擬似要素(::after)で描く。span(works__desc-line)は
+     PCのDOMを壊さず非表示で代役させる(題名下棒と同じ方式) */
+  .works__desc-line {
+    display: none;
+  }
+
+  /* 説明のすぐ下4空け・太さ3・右端は説明より3だけ飛び出す・左は33飛び出す */
+  .works__desc::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    left: -33px;
+    bottom: -3px;
+    /* ユーザー確定値(下3空け) */
+    height: 3px;
+    background: var(--color-nav);
+  }
+
+  /* 作品画像。01/02=219x139・角20・左24右28上11下30 */
+  .works-card__img {
+    width: 219px;
+    height: 139px;
+    border-radius: 20px;
+    margin: 11px 28px 30px 24px;
+  }
+
+  /* 03/04=148x152・角20・左61右62上13下23 */
+  .works__row:nth-of-type(3) .works-card__img,
+  .works__row:nth-of-type(4) .works-card__img {
+    width: 148px;
+    height: 152px;
+    margin: 13px 62px 23px 61px;
+  }
+
+  /* PC側の03/04専用上書き(nth-of-typeで具体性が高い)をスマホでも打ち消す。
+     これが残っていると題名の右余白・下棒・横線がPC値のままになる */
+  .works__row:nth-of-type(3) .works-card,
+  .works__row:nth-of-type(4) .works-card {
+    padding: 0;
+  }
+
+  .works__row:nth-of-type(3) .works-card__title,
+  .works__row:nth-of-type(4) .works-card__title {
+    width: fit-content;
+    margin: 0 28px 0 auto;
+    padding-right: 0;
+  }
+
+  /* 開いたカード。PCのpadding:30px 64px 0 の左右64pxがスマホでは本文を
+     窮屈させていた犯人。左右だけ24pxに詰める(上30・中身のmarginは据え置き) */
+  .design__card {
+    /* PCのheight:321px固定が本文の下に大空間を作るので可変高さへ。
+       本文の下は22pxのみ(padding下0+本文margin-bottom 22) */
+    height: auto;
+    min-height: 0;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .design__card-body {
+    margin-bottom: 22px;
+  }
+
+  /* 背景の丸4つ。スマホでは画面に半分ほどかかるサイズに縮めて
+     四隅気味に置く(位置・サイズは仮置き。この数値をいじって調整してください) */
+  .works-circle--1 {
+    width: 240px;
+    height: 240px;
+    top: 40px;
+    right: -80px;
+  }
+
+  .works-circle--2 {
+    width: 200px;
+    height: 200px;
+    top: 30%;
+    left: -70px;
+  }
+
+  .works-circle--3 {
+    width: 220px;
+    height: 220px;
+    top: 55%;
+    right: -60px;
+  }
+
+  .works-circle--4 {
+    width: 240px;
+    height: 240px;
+    bottom: 0;
+    left: -70px;
+  }
+
+  /* ===== 05。白背景・左上下角40/右上下角0。右端はスペースを開けずぴったり・左は24空ける ===== */
+  .works-wide {
+    /* flow-root: 数字の-12marginが相殺されず白背景の上へ飛び出す。
+       padding-bottom 46: 横棒の下46pxで白背景が終わる基準 */
+    display: flow-root;
+    margin-top: 29px;
+    /* ユーザー確定値 */
+    margin-left: 24px;
+    width: calc(100% - 24px);
+    border-radius: 40px 0 0 40px;
+    background: rgba(255, 255, 255, 0.7);
+    min-height: 0;
+    padding: 0 0 46px;
+  }
+
+  /* スマホではカード側だけ。PCの概要列は隠す */
+  .works-wide__text {
+    display: none;
+  }
+
+  .works-wide__title {
+    display: block;
+    position: relative;
+    /* PCのwidth:fit-contentが残るので右寄せはmargin-left:autoで行う。
+       右端基準・右36開ける */
+    margin: 38px 36px 0 auto;
+    width: fit-content;
+    text-align: right;
+    font-size: 16px;
+  }
+
+  /* 横棒は題名の擬似要素で描く(spanは非表示)。太さ3・右端は題名に揃え・左は17飛び出す */
+  .works-wide__bar {
+    display: none;
+  }
+
+  .works-wide__title::after {
+    content: "";
+    position: absolute;
+    left: -17px;
+    right: 0;
+    bottom: -3px;
+    height: 3px;
+    background: #849bb4;
+  }
+
+  .works-wide .works__desc {
+    margin: 23px 36px 0 auto;
+    text-align: right;
+  }
+
+  /* 05も同じ擬似要素方式。右は説明より3飛び出す・左は13飛び出す */
+  .works-wide .works__desc::after {
+    left: -13px;
+  }
+
+  /* 05カルーセル。真ん中134x189・両端124x175・幅11。
+     真ん中に来る時だけ少し大きく手前に浮く */
+  .works-carousel__track {
+    gap: 11px;
+    align-items: center;
+    margin-top: 24px;
+    /* ユーザー確定値 */
+  }
+
+  /* flex-basisも替える(PCの230/269が残るため。widthだけだとPC幅のまま表示されてしまう) */
+  .works-slide {
+    flex-basis: 124px;
+    width: 124px;
+    height: 175px;
+  }
+
+  .works-slide--center {
+    flex-basis: 134px;
+    width: 134px;
+    height: 189px;
+  }
+
+  .works-slide__photo {
+    border-radius: 20px;
+  }
+
+  .works-slide--center .works-slide__photo {
+    transform: scale(1.04);
+  }
+
+  /* ===== 作品詳細。縦1カラム ===== */
+  .detail .container {
+    display: block;
+  }
+
+  /* ===== Minecraft/Future ===== */
+  .future__grid {
+    display: block;
+    padding: 10% 0;
+    /* 上下マージン10% */
+  }
+
+  .future__title {
+    font-size: 36px;
+    margin-left: 38px;
+    /* 極左端から62-containerの24px */
+  }
+
+  /* 未来。サイズ64・左169。横書きに戻し、スライド出現は左から右に来る */
+  /* 未来。ユーザー確定値(2026-12-21): margin 18/0/17/145(=169-24)。
+     PCの縦書き用letter-spacing:50pxはスマホでは不要なので解除 */
+  .future__kanji {
+    writing-mode: horizontal-tb;
+    font-size: 64px;
+    letter-spacing: normal;
+    margin: 18px 0 17px 145px;
+  }
+
+  .future__sub {
+    font-size: 20px;
+    line-height: 24px;
+    margin-top: 24px;
+    margin-left: 38px;
+    /* 62-24 */
+  }
+
+  /* 階段3行。全行top24・段差はさらに左35/40/50の累積(いずれも-24px済み) */
+  .future__step {
+    font-size: 20px;
+    line-height: 24px;
+    margin: 24px 0 0 38px;
+  }
+
+  .future__step:nth-of-type(1) {
+    margin-left: 38px;
+  }
+
+  /* 62-24 */
+  .future__step:nth-of-type(2) {
+    margin-left: 73px;
+  }
+
+  /* 97-24(38+35) */
+  .future__step:nth-of-type(3) {
+    margin-left: 113px;
+  }
+
+  /* 137-24(73+40) */
+  .future__step:nth-of-type(4) {
+    margin-left: 163px;
+  }
+
+  /* 187-24(113+50) */
+  /* 結びの2行。改行はMinecraftFuturePage側のbr(「その全部を、」の後)が担当。
+     width:100%の中央揃えテキストとして見せる */
+  .future__last {
+    width: 100%;
+    margin: 69px 0;
+    text-align: center;
+    font-size: 20px;
+  }
+
+  /* ===== Contact ===== */
+  .contact__grid {
+    display: block;
+  }
+
+  .contact__card {
+    margin-top: 40px;
+    padding: 24px 20px;
+  }
+
+  /* ===== 全ページ共通: 横スライド禁止。画面が余って左右に
+     スライドスペースが生まれるのを防ぐ(はみ出す飾り円はここで切る) ===== */
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  /* ===== スムーズさ向上(2026-12-20)。スクロール・タップ・視線の流れを滑らかに ===== */
+
+  /* --- 慣性スクロールを活かす。横スライドは必ずスクロール可能を示唆 --- */
+  .works__rows,
+  .skills__cards,
+  .works-carousel {
+    scroll-snap-type: none;
+    /* free scroll:強制スナップなしで滑らかに */
+    overscroll-behavior-x: contain;
+    /* 横スクロール端での戻り減幅 */
+    scrollbar-width: none;
+  }
+
+  .works__rows>*,
+  .skills__cards .skills-card {
+    scroll-snap-align: center;
+  }
+
+  /* --- タップ領域44px以上を確保(親指操作の安心感) --- */
+  .works-card,
+  .works-slide,
+  .design__circle,
+  .about__likes-item,
+  .skills-can-do__item,
+  .contact__input,
+  .contact__label {
+    touch-action: manipulation;
+  }
+
+  /* --- 縦積みの間隔を画面幅に比例させ、リズムを一定に --- */
+  .about__text+.about__text {
+    margin-top: 0;
+  }
+
+  /* ユーザー確定値 */
+  .detail__block+.detail__block {
+    margin-top: 40px;
+    /* clampをやめて固定値に */
+    ;
+  }
+
+  /* --- フォントも段階でなく連続的に縮む(clamp) --- */
+  .works__intro-title {
+    font-size: clamp(22px, 6.4vw, 28px);
+  }
+
+  .works__intro-body {
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+
+  .about__title {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+
+  .about__text {
+    font-size: 11px;
+    line-height: 20px;
+    margin: 0;
+  }
+
+  .skills__title {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+
+  .detail__title {
+    font-size: clamp(28px, 8.5vw, 40px);
+  }
+
+  .contact__title {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+
+  .minecraft__lead {
+    font-size: clamp(14px, 4vw, 16px);
+  }
+
+  /* --- 詳細ページ:画像→概要→3セクションの視線を1列に滑らかに --- */
+  .detail__main,
+  .detail__photos {
+    display: block;
+    margin-top: 12px;
+    /* ユーザー確定値(2026-12-21) */
+  }
+
+  .detail__photo,
+  .detail__photo-wrap {
+    width: 100%;
+    margin: 0 0 24px;
+  }
+
+  /* 詳細ページの文字サイズ(ユーザー確定値2026-12-21):
+     題36/制作概要20/サブタイ(ラベル・セクション見出し)14/05の題16/本文1 12/本文2 11 */
+  .detail__title {
+    font-size: 36px;
+  }
+
+  .detail__ov-title,
+  .detail__sec-title {
+    font-size: 20px;
+  }
+
+  .detail__ov-label {
+    font-size: 14px;
+  }
+
+  .detail__ov-work {
+    font-size: 16px;
+  }
+
+  .detail__ov-text {
+    font-size: 12px;
+  }
+
+  .detail__sec-body {
+    font-size: 11px;
+  }
+
+  /* 戻るリンク。PCのmargin-right:36を無効化・14px・矢印は24x24(ユーザー確定値) */
+  .detail__back {
+    margin-right: 0;
+    font-size: 14px;
+  }
+
+  .detail__back-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* ボタン。11px・padding 6/12・下24(ユーザー確定値) */
+  .detail__link {
+    font-size: 11px;
+    margin: 0 0 24px;
+    padding: 6px 12px;
+  }
+
+  /* 01の2枚はスマホでも横並び(ユーザー確定値): PC版190x123+SP版68x147・間26 */
+  .detail--01 .detail__photos {
+    display: flex;
+    align-items: flex-start;
+    gap: 26px;
+  }
+
+  /* 02の画像。スマホはW190 H123(ユーザー確定値)。ボタンは比率そのまま */
+  .detail--02 .detail__photo {
+    width: 190px;
+    height: 123px;
+  }
+
+  /* 03,04の画像。スマホはW141 H142(ユーザー確定値) */
+  .detail--03 .detail__photo,
+  .detail--04 .detail__photo {
+    width: 141px;
+    height: 142px;
+  }
+
+  /* 05の画像。スマホはW193 H273(ユーザー確定値)。
+     PCの左右66pxマージンを外して左右auto→container(左右24px)の中で真ん中 */
+  .detail--05 .detail__photo {
+    width: 193px;
+    height: 273px;
+    margin: 0 auto;
+  }
+
+  .detail--01 .detail__photo-wrap {
+    width: auto;
+    margin: 0;
+  }
+
+  .detail--01 .detail__photo {
+    width: 190px;
+    height: 123px;
+  }
+
+  .detail--01 .detail__photo--sp {
+    width: 68px;
+    height: 147px;
+    margin: 0;
+  }
+
+  /* ボタンは比率そのまま・PC版画像(.detail__photo)の上に重ねる。
+     190px幅に3個入らないので画像の幅内で折り返す */
+  .detail--01 .detail__links {
+    left: 10px;
+    right: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 6px;
+  }
+
+  .detail__links {
+    position: static;
+    justify-content: flex-start;
+    margin-top: 16px;
+  }
+
+  /* --- Worksカード:横スライドの中でも縦リズムを揃える --- */
+  /* ループ外周だけに効かす(.works-wideがflex化すると05の組が崩れる) */
+  .works__loop {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  /* 05カルーセルは白背景の左端(0)で切る。左の余白は入れない(2026-12-21) */
+
+  /* --- Menuボタン:押しやすい48px・押下反応 --- */
+  .header__burger {
+    min-height: 44px;
+  }
+
+  .header__burger:active {
+    opacity: 0.6;
+  }
+
+  /* --- ページ遷移カーテンとローディングはPCと同じ(滑らかさの核) --- */
+
+  /* ===== 共通 ===== */
+  .future__grid {
+    grid-template-columns: 1fr;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ===== Figma仕様書(figma_specs)準拠の最終調整(2026-12-20) ===== */
+@media (max-width: 767px) {
+
+  /* --- Top: 背景グラデ(var(--grad-home))と丸3つはPCのものをそのまま使う --- */
+
+  /* --- Skills: WHAT I USEのカード幅を仕様(272/390)に --- */
+  .skills__cards .skills-card {
+    flex: 0 0 70%;
+  }
+
+  /* --- Minecraft: 暗い青のグラデ(60.3deg)+白文字 --- */
+  .minecraft {
+    background: linear-gradient(60.3deg, #6d7f99 0%, #3b4e75 100%);
+  }
+
+  .minecraft__title,
+  .minecraft__sub,
+  .minecraft__lead {
+    color: #f5f5f7;
+  }
+
+  /* Minecraft: ユーザー指定値(2026-12-21)。navから25%・タイトル36px(改行2行)・
+     本文37px幅・12px。文字塊を縦中央に置く(上下25%ずつの感覚) */
+  .minecraft {
+    display: flex;
+    align-items: center;
+    /* 文字固まりを縦中央へ(flexが担う) */
+    justify-content: center;
+    min-height: 100dvh;
+  }
+
+  /* Minecraft上のMenuボタン。対応色: 文字#EEF2F5・帯#BBD7FF不透明度30% */
+  body:has(.minecraft) .header__burger {
+    color: #eef2f5;
+  }
+
+  body:has(.minecraft) .header__burger::after {
+    background: rgba(187, 215, 255, 0.3);
+  }
+
+  .minecraft .container {
+    width: 100%;
+    text-align: center;
+  }
+
+  .minecraft__title {
+    font-size: 36px;
+    line-height: 1.3;
+  }
+
+  .minecraft__sub {
+    margin: 0;
+    /* 幅0=タイトルとの間は空けない */
+    font-size: 14px;
+  }
+
+  .minecraft__lead {
+    margin: 37px auto 0;
+    /* 幅37=サブからの間隔 */
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  /* --- Future: 明るいグラデ(97.4deg) --- */
+  .future {
+    background: linear-gradient(97.4deg, #f5f5f7 0%, #b1c4d1 63%, #f7d8da 100%);
+  }
+
+  /* --- 作品詳細: 作品ごとの背景グラデ+白文字(仕様01〜05) --- */
+  .detail--01 {
+    background: linear-gradient(61.3deg, #0c2434 16%, #174767 58%, #22699a 100%);
+  }
+
+  .detail--02 {
+    background: linear-gradient(78.2deg, #f5f5f7 0%, #b1c4d1 16%, #849bb4 75%, #c2b4d3 100%);
+  }
+
+  .detail--03 {
+    background: linear-gradient(127.1deg, #f19fd0 0%, #e2ebfa 100%);
+  }
+
+  .detail--04 {
+    background: linear-gradient(73.4deg, #769a81 0%, #e8e2a3 100%);
+  }
+
+  .detail--05 {
+    background: linear-gradient(180deg, #c19f63 0%, #935144 100%);
+  }
+
+  .detail__head,
+  .detail__title,
+  .detail__back,
+  .detail__back-icon,
+  .detail__block-title,
+  .detail__block-body,
+  .detail__ov-work {
+    color: #ffffff;
+  }
+
+  .detail__bar,
+  .detail__block-title::after {
+    background: #ffffff;
+  }
+
+  /* --- Contact: ユーザー指定値(2026-12-20)。全体の左右余白14px。
+       案内文は全部中央揃え、フォームカードは307x452で縦中央揃えに置く --- */
+  .contact-page {
+    /* ピンクを画面半分以上へ広げる(2026-12-21)。PC/iPadは --grad-contact 側で調整 */
+    background: linear-gradient(117.6deg, #f5f5f7 0%, #f7d7d9 55%);
+  }
+
+  .contact-page .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .contact__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contact__intro {
+    text-align: center;
+    width: 100%;
+  }
+
+  .contact__title {
+    font-size: 36px;
+  }
+
+  .contact__subtitle {
+    font-size: 14px;
+  }
+
+  .contact__catch {
+    font-size: 24px;
+  }
+
+  .contact__body,
+  .contact__note {
+    font-size: 12px;
+  }
+
+  .contact__topic-title {
+    font-size: 20px;
+  }
+
+  .contact__topics {
+    font-size: 12px;
+    list-style: none;
+    padding: 0;
+    display: inline-block;
+  }
+
+  /* 横棒はflex中央寄せ(width依存のmargin:autoだと画面幅でズレるため)。
+     左右32pxは線そのものの幅として常に画面中央に来る */
+  .contact__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .contact__bar {
+    width: calc(100% - 64px);
+  }
+
+  /* フォームカード。仕様どおり307x452。内容がはみ出しても高さは保つ */
+  .contact__card {
+    width: 307px;
+    max-width: 100%;
+    min-height: 452px;
+    margin: 40px 0 0;
+    padding: 24px 20px;
+    border-radius: 20px;
+    background: #f8fafc;
+    box-shadow: 2px 2px 5.8px rgba(109, 127, 153, 0.3);
+  }
+
+  .contact__form-title {
+    font-size: 20px;
+    /* PCの下51pxをスマホでは22pxに(ユーザー指定) */
+    margin-bottom: 22px;
+  }
+
+  .contact__label {
+    font-size: 11px;
+  }
+
+  /* 必須バッジ。サイズ10px・左右3px上下2px */
+  .contact__required {
+    border: 1px solid #cd9ebe;
+    border-radius: 3.5px;
+    color: #cd9ebe;
+    background: transparent;
+    font-size: 10px;
+    padding: 2px 3px;
+  }
+
+  /* ラベル(お名前/必須など)は入力欄の左端に揃える。欄と同じ241px幅で
+     中央寄せしておけば左端の位置が欄と一致する(中身は左揃え) */
+  .contact__label {
+    display: block;
+    width: 241px;
+    max-width: 100%;
+    margin: 7px auto;
+    /* ユーザー確定値(2026-12-21) */
+    text-align: left;
+  }
+
+  .contact__input {
+    display: block;
+    width: 241px;
+    max-width: 100%;
+    height: 35px;
+    border-radius: 7.5px;
+    border: 1px solid #849bb4;
+    background: #f8fafc;
+    margin: 0 auto;
+    font-size: 9px;
+  }
+
+  .contact__input::placeholder {
+    font-size: 9px;
+  }
+
+  .contact__textarea {
+    display: block;
+    width: 241px;
+    max-width: 100%;
+    height: 58px;
+    border-radius: 11.5px;
+    border: 1px solid #849bb4;
+    background: #f8fafc;
+    margin: 0 auto;
+    font-size: 9px;
+  }
+
+  .contact__textarea::placeholder {
+    font-size: 9px;
+  }
+
+  /* 送信ボタン。ユーザー確定値(2026-12-21)。サイズ12px・左右100px上下9/10px */
+  .contact__submit {
+    width: auto;
+    height: 42px;
+    padding: 9px 100px 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 2px solid #cd9ebe;
+    color: #cd9ebe;
+    font-size: 12px;
+    box-shadow: 2px 4px 4px #cd9ebe;
+    display: block;
+    margin: 24px auto 0;
+  }
+}
+
+/* ===== iPad版Contact(768〜1200px)。レイアウトはPC版の2カラムをそのまま使用 ===== */
+@media (min-width: 768px) and (max-width: 1200px) {
+
+  /* スマホ用の巻き戻し: 縦積め・中央揃え・幅固定をPCの2カラムへ戻す */
+  .contact__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 48px;
+    align-items: center;
+  }
+
+  .contact__intro,
+  .contact__catch,
+  .contact__body,
+  .contact__note,
+  .contact__topic-title,
+  .contact__topics {
+    text-align: left;
+  }
+
+  .contact__intro {
+    display: block;
+  }
+
+  .contact__bar {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .contact__topics {
+    display: block;
+  }
+
+  .contact__card {
+    width: auto;
+    margin: 0;
+    justify-self: end;
+    max-width: 100%;
+  }
+
+  .contact__label {
+    width: auto;
+    margin: 22px auto 6px;
+  }
+
+  .contact__input,
+  .contact__textarea {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* 背景100%(グラデを画面全体に敷く・はみ出しで横スライドさせない) */
+  .contact-page {
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .contact-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(117.6deg, #f5f5f7 0%, #f7d7d9 100%);
+  }
+
+  /* iPad文字サイズ基準: タイトル級=PC-10 / 本文級=PC-5 */
+  .contact__title {
+    font-size: 54px;
+  }
+
+  /* PC 64-10 */
+  .contact__catch {
+    font-size: 30px;
+  }
+
+  /* PC 40-10(PCの40px SemiboldをiPadで-10) */
+  .contact__body,
+  .contact__note,
+  .contact__topics {
+    font-size: 12px;
+  }
+
+  /* 本文級(小さめ維持) */
+  .contact__topic-title {
+    font-size: 20px;
+  }
+
+  .contact__form-title {
+    font-size: 22px;
+    margin-bottom: 26px;
+  }
+
+  .contact__submit {
+    margin: 24px auto 0;
+  }
+}
+
+/* 結びの行のbr。PC/iPadでは幅があるので1行に戻す */
+@media (min-width: 768px) {
+  .future__last-br {
+    display: none;
+  }
 }

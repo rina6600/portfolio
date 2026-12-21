@@ -216,7 +216,7 @@ function applySpring() {
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-slide-spring]"));
     for (const el of els) {
         el.style.opacity = "0";
-        el.style.transform = "translateX(40px)";
+        el.style.transform = `translateX(${el.dataset.springDir === "left" ? -40 : 40}px)`;
         stops.push(
             inView(
                 el,
@@ -224,7 +224,7 @@ function applySpring() {
                     // 右から滑って定位置へ。ベジェのy>1(1.56)が自動で「行き過ぎて
                     // バネで戻る」を作る。times等の特殊オプションは使わない
                     // (公開ビルドでだけ出ない事例を避けるため、実績ある形に統一)
-                    animate(el, { x: [40, 0], opacity: [0, 1] } as never, {
+                    animate(el, { x: [el.dataset.springDir === "left" ? -40 : 40, 0], opacity: [0, 1] } as never, {
                         duration: 0.9,
                         ease: [0.34, 1.56, 0.64, 1],
                     } as never);
@@ -248,6 +248,10 @@ function applyResize() {
         chars.forEach((c) => {
             c.style.transform = "scale(0.4)";
         });
+        // 出現後の波打ち。スマホは2列になって縦の動きが目立ちすぎるので振幅を抑える
+        const narrow = window.matchMedia("(max-width: 767px)").matches;
+        const amp = narrow ? 2 : 5;
+        const waveDur = narrow ? 2.8 : 2.2;
         // 出現後に始める波打ちループ。ページを離んだら止める
         const waves: { stop(): void }[] = [];
         let dead = false;
@@ -268,8 +272,8 @@ function applyResize() {
                         // 「running animation continuous」部分)
                         if (dead) return;
                         waves.push(
-                            animate(chars, { y: [0, -5, 0, 5, 0] } as never, {
-                                duration: 2.2,
+                            animate(chars, { y: [0, -amp, 0, amp, 0] } as never, {
+                                duration: waveDur,
                                 repeat: Infinity,
                                 ease: "easeInOut",
                                 delay: stagger(0.11),

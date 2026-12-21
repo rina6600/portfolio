@@ -25,8 +25,11 @@ function HomePage() {
                         <span className="home-hero__line home-hero__line--people">people</span>
                         <span className="home-hero__line home-hero__line--feel">feel.</span>
                     </h1>
-                    <p className="home-hero__lead">
-                        見た目だけではなく、伝わり方や心地よさまで含めて設計する。
+                    {/* br-n: スマホ/iPad幅でのみ効く改行。PCでは1行に戻る */}
+                    <p className="home-hero__lead u-narrow">
+                        見た目だけではなく、
+                        <br className="br-n" />
+                        伝わり方や心地よさまで含めて設計する。
                     </p>
                 </div>
             </section>

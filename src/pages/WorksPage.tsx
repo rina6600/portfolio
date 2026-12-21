@@ -1,5 +1,5 @@
 // 4ページ目。Worksセクション。01〜04は白カード(作品側)と文字列(概要側)が左右交互、05は横長カード+カルーセル
-// 画像タップで /works/01〜05 の詳細ページへ画面転移(詳細ページは次のステップで実装)
+// 01〜04のカード画像タップで /works/01〜04 へ(05のスライドはタップ遷移なし・2026-12-21に削除)
 // 画像の枠サイズ・横線の長さはCSS側(.works-card__img / .works__desc-line)で管理する
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
@@ -114,12 +114,21 @@ function WorksItem({ item }: { item: WorkItem }) {
 
 // ---- 05のカルーセル。3枚を横に並べ中央の1枚が大きく浮かび上がる。カーソルでつまんで動かすと切替 ----
 
-// 左右スライドの幅と隙間。CSSの .works-slide / .works-carousel__track と必ず同じ値を保つ
-// 中央スライドの269は下のwidthAt内。CSSの .works-slide--center とセット
-const sideW = 230;
-const gap = 8;
-
 function SlideCarousel() {
+    // スライド寸法は幅で替える(スマホ=真ん中134x189・両端124x175・幅11 / PC=269・230・幅8)。
+    // CSSの .works-slide / .works-slide--center / .works-carousel__track と必ず同じ値を保つ
+    const [narrow, setNarrow] = useState(
+        () => window.matchMedia("(max-width: 767px)").matches,
+    );
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 767px)");
+        const upd = () => setNarrow(mq.matches);
+        mq.addEventListener("change", upd);
+        return () => mq.removeEventListener("change", upd);
+    }, []);
+    const sideW = narrow ? 124 : 230;
+    const centerW = narrow ? 134 : 269;
+    const gap = narrow ? 11 : 8;
     // 中央に表示するスライドの番号(整数)。スナップ後の状態
     const [center, setCenter] = useState(1);
     // 表示中の連続位置。トラックパッドで滑らせている間は小数になり、離すと整数に戻る
@@ -193,8 +202,8 @@ function SlideCarousel() {
         });
     };
 
-    // スライド幅。中央=269、左右=sideW。CSSの .works-slide--center / .works-slide とセット
-    const widthAt = (index: number, c: number) => (index === c ? 269 : sideW);
+    // スライド幅。中央=centerW、左右=sideW。CSSの .works-slide--center / .works-slide とセット
+    const widthAt = (index: number, c: number) => (index === c ? centerW : sideW);
 
     // 指定位置(整数も小数も可)のときのトラックのオフセット。前後の整数位置を補間する
     const offsetAt = (value: number) => {
@@ -267,7 +276,7 @@ function SlideCarousel() {
         window.addEventListener("pointercancel", up);
         return () => {
             box.removeEventListener("pointerdown", down);
-            window.removeEventListener("pointermove", move);
+            box.removeEventListener("pointermove", move);
             window.removeEventListener("pointerup", up);
             window.removeEventListener("pointercancel", up);
             cancelAnimationFrame(s.raf);
@@ -294,9 +303,8 @@ function SlideCarousel() {
                 style={{ transform: `translateX(${offset}px)`, transition: scrolling || dragging ? "none" : "transform 0.35s ease" }}
             >
                 {labels.map((label, index) => (
-                    <Link
+                    <div
                         key={label}
-                        to="/works/05"
                         className={
                             index === active
                                 ? "works-slide works-slide--center"
@@ -311,7 +319,119 @@ function SlideCarousel() {
                         ) : (
                             label
                         )}
-                    </Link>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// ---- 01〜04の横スライド(スマホ)。ループは無し・端で止まる ----
+// 4枚を横一列に並べ、スワイプ/ドラッグで1枚ずつ動く。01の前と04の後は進まない。
+// 間隔は27px(次のカードの端が画面に見える)。どの位置でもカードは画面の真ん中に
+// 来る(390px画面なら左右59.5空く=最低51以上)。操作は05と同じつまんで動かす式
+const LOOP_GAP = 27;
+
+function WorksLoop() {
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    // 横スライドはスマホ版の組み立て。PCでは普段どおり縦に並べる
+    const [narrow, setNarrow] = useState(
+        () => window.matchMedia("(max-width: 767px)").matches,
+    );
+
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 767px)");
+        const upd = () => setNarrow(mq.matches);
+        mq.addEventListener("change", upd);
+        return () => mq.removeEventListener("change", upd);
+    }, []);
+
+    useEffect(() => {
+        if (!narrow) return;
+        const track = trackRef.current;
+        if (!track) return;
+        const box = track.parentElement as HTMLElement;
+        const total = track.children.length;
+        let index = 0;
+        let startX: number | null = null;
+        let base = 0;
+
+        // どのカードでも画面の真ん中に来るように止める(行=カード実幅・間隔27)。
+        // 390px画面なら左右に59.5空く=最低51以上。次のカードの端も見える
+        const step = () => {
+            const row = track.children[0] as HTMLElement | undefined;
+            return (row?.getBoundingClientRect().width ?? 0) + LOOP_GAP;
+        };
+        const targetFor = (i: number) => {
+            const w = step() - LOOP_GAP;
+            return box.clientWidth / 2 - (i * step() + w / 2);
+        };
+        const apply = (animate: boolean) => {
+            track.style.transition = animate
+                ? "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)"
+                : "none";
+            track.style.transform = `translateX(${targetFor(index).toFixed(2)}px)`;
+        };
+        apply(false);
+
+        // 05のカルーセルと同じつまんで動かす操作。押している間は指/カーソルに追従
+        const down = (e: PointerEvent) => {
+            startX = e.clientX;
+            base = targetFor(index);
+            track.style.transition = "none";
+        };
+        const move = (e: PointerEvent) => {
+            if (startX === null) return;
+            track.style.transform = `translateX(${(base + (e.clientX - startX)).toFixed(2)}px)`;
+        };
+        const up = (e: PointerEvent) => {
+            if (startX === null) return;
+            const dx = e.clientX - startX;
+            startX = null;
+            // 30px以上動かしたら1枚。端ではそれ以上進めない(元の位置へ戻る)
+            if (dx <= -30) index = Math.min(total - 1, index + 1);
+            else if (dx >= 30) index = Math.max(0, index - 1);
+            apply(true);
+        };
+        track.addEventListener("pointerdown", down);
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+        return () => {
+            track.removeEventListener("pointerdown", down);
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", up);
+            window.removeEventListener("pointercancel", up);
+            // PC表示へ戻す時にインラインstyleを消して縦並びに戻す
+            track.style.transform = "";
+            track.style.transition = "";
+        };
+    }, [narrow]);
+
+    return (
+        <div className="works__loop">
+            <div ref={trackRef} className="works__loop-track">
+                {works.map((work) => (
+                    <div key={work.num} className={`works__row works__row--${work.side}`}>
+                        <div className="works__figure">
+                            <Link to={work.href} className="works-card">
+                                <p className="works-card__num">{work.num}</p>
+                                <p className="works-card__title">{work.title}</p>
+                                <span className="works-card__bar" />
+                                <span className="works-card__img">
+                                    <img className="works-card__photo" src={work.img} alt={work.title} />
+                                </span>
+                            </Link>
+                            <p className="works__desc">{work.desc}</p>
+                            <span className="works__desc-line" />
+                        </div>
+                        {/* 概要列(Concept たち)。PC/iPadで表示・スマホではCSSで非表示 */}
+                        <div className="works__text">
+                            {work.items.map((item) => (
+                                <WorksItem key={item.t} item={item} />
+                            ))}
+                        </div>
+                    </div>
                 ))}
             </div>
         </div>
@@ -333,41 +453,24 @@ function WorksPage() {
                 <h2 className="works__title">Works</h2>
                 <p className="works__subtitle">ー 作品</p>
 
-                {/* 導入文。カンプではタイトル・リードとも左揃え */}
-                <div className="works__intro">
-                    <h3 className="works__intro-title">発想をかたちに、表現に広がりを。</h3>
+                {/* 導入文。カンプではタイトル・リードとも左揃え。br-n=幅が足りない時だけ効く改行 */}
+                <div className="works__intro u-narrow">
+                    <h3 className="works__intro-title">
+                        発想をかたちに、<br className="br-n" />
+                        表現に広がりを。
+                    </h3>
                     <p className="works__intro-body">
-                        {"Webデザインからグラフィックまで、\nさまざまなテーマや目的に合わせて制作した作品を紹介します。\n一つひとつの世界観を大切にしながら、色・文字・装飾・レイアウトを工夫し、\nアイデアをかたちにしています。"}
+                        {"Webデザインからグラフィックまで、\nさまざまなテーマや目的に合わせて制作した作品を"}
+                        <br className="br-n" />
+                        {"紹介します。\n一つひとつの世界観を大切にしながら、"}
+                        <br className="br-n" />
+                        {"色・文字・装飾・レイアウトを工夫し、\nアイデアをかたちにしています。"}
                     </p>
                 </div>
             </div>
 
             <div className="works__rows">
-                {/* 01〜04。白カード(作品側)と文字列(概要側)が左右交互 */}
-                {works.map((work) => (
-                    <div key={work.num} className={`works__row works__row--${work.side}`}>
-                        <div className="works__figure">
-                            <Link to={work.href} className="works-card">
-                                <p className="works-card__num">{work.num}</p>
-                                <p className="works-card__title">{work.title}</p>
-                                <span className="works-card__bar" />
-                                {/* 画像枠のサイズはCSS側で決まる。inlineは持たせない */}
-                                <span className="works-card__img">
-                                    <img className="works-card__photo" src={work.img} alt={work.title} />
-                                </span>
-                            </Link>
-                            <p className="works__desc">{work.desc}</p>
-                            {/* 横線の長さもCSS側。04だけ別値にするのでクラス+nth-of-typeで受ける */}
-                            <span className="works__desc-line" />
-                        </div>
-
-                        <div className="works__text">
-                            {work.items.map((item) => (
-                                <WorksItem key={item.t} item={item} />
-                            ))}
-                        </div>
-                    </div>
-                ))}
+                <WorksLoop />
 
                 {/* 05。横長の白カード。左=番号+題名+横棒+スライド+簡単説明+横線の塊、右=文章列。縦中央揃え */}
                 <div className="works-wide">
@@ -375,7 +478,9 @@ function WorksPage() {
                         <p className="works-card__num">05.</p>
                         <Link to="/works/05" className="works-wide__title">飲食店の販促・告知デザイン</Link>
                         <span className="works-wide__bar" />
-                        <SlideCarousel />
+                        <Link to="/works/05" className="works-wide__slide-link" aria-label="05 飲食店の販促・告知の詳細へ">
+                            <SlideCarousel />
+                        </Link>
                         <p className="works__desc">バイト先で実際に採用された作品の最新です</p>
                         <span className="works__desc-line" />
                     </div>
